@@ -24,6 +24,26 @@ WizardStyle=modern
 [Languages]
 Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[CustomMessages]
+he.AppLangTitle=בחירת שפת האפליקציה
+he.AppLangDescription=בחירת שפה
+he.AppLangSubCaption=בחרו את השפה שבה MiniNotes תיפתח בפעם הראשונה:
+en.AppLangTitle=Choose the application language
+en.AppLangDescription=Choose a language
+en.AppLangSubCaption=Select the language MiniNotes should use when it opens for the first time:
+ru.AppLangTitle=Выбор языка приложения
+ru.AppLangDescription=Выберите язык
+ru.AppLangSubCaption=Выберите язык, на котором MiniNotes будет открываться при первом запуске:
+ar.AppLangTitle=اختيار لغة التطبيق
+ar.AppLangDescription=اختر اللغة
+ar.AppLangSubCaption=اختر اللغة التي ستستخدمها MiniNotes عند فتحها لأول مرة:
+es.AppLangTitle=Elegir el idioma de la aplicación
+es.AppLangDescription=Elige un idioma
+es.AppLangSubCaption=Selecciona el idioma que MiniNotes utilizará al abrirse por primera vez:
 
 [Files]
 Source: "dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -90,6 +110,6 @@ begin
       AppLanguage := 'en';
     end;
 
-    RegWriteStringValue(HKCU, 'Software\\MiniNotes', 'Language', AppLanguage);
+    RegWriteStringValue(HKCU, 'Software\MiniNotes', 'Language', AppLanguage);
   end;
 end;
