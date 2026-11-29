@@ -23,8 +23,8 @@ from PySide6.QtGui import QIcon, QDesktopServices
 from updater import check_for_update, download_update, install_update
 
 
-APP_VERSION = "1.5.0"
-RELEASE_DATE = "25/11/2026"
+APP_VERSION = "1.5.1"
+RELEASE_DATE = "29/11/2026"
 
 
 class UpdateCheckWorker(QThread):
