@@ -5,7 +5,6 @@ Updates are fetched only from the official GitHub Releases page for this project
 import json
 import os
 import platform
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -180,8 +179,7 @@ def install_update(installer_path):
 
         shell_command = (
             f"while kill -0 {pid} 2>/dev/null; do sleep 1; done; "
-            f"/usr/bin/ditto {shutil.which('true') and '' or ''}"
-            f"{_shell_quote(source)} {_shell_quote(target)}.new && "
+            f"/usr/bin/ditto {_shell_quote(source)} {_shell_quote(target)}.new && "
             f"/bin/rm -rf {_shell_quote(target)} && "
             f"/bin/mv {_shell_quote(target)}.new {_shell_quote(target)} && "
             f"/usr/bin/open {_shell_quote(target)}; "
