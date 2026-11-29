@@ -19,6 +19,9 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesInstallIn64BitMode=x64
 Compression=lzma2
 SolidCompression=yes
+CloseApplications=yes
+RestartApplications=no
+CloseApplicationsFilter=MiniNotes.exe
 WizardStyle=modern
 
 [Languages]
