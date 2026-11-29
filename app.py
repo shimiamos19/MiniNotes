@@ -35,7 +35,7 @@ class UpdateCheckWorker(QThread):
             self.result_ready.emit(check_for_update(APP_VERSION))
         except Exception:
             # Update checks must never prevent the app from starting.
-            self.result_ready.emit(None)
+            self.result_ready.emit({"check_error": True})
 
 
 class UpdateDownloadWorker(QThread):
@@ -193,7 +193,11 @@ TEXT = {
         "update_downloading": "מוריד את העדכון...",
         "update_ready": "העדכון הורד. האפליקציה תיסגר ותתקין את העדכון. לאחר מכן ניתן לפתוח אותה מחדש.",
         "update_download_error": "הורדת העדכון נכשלה: {error}",
-        "update_install_error": "התקנת העדכון נכשלה: {error}"
+        "update_install_error": "התקנת העדכון נכשלה: {error}",
+        "check_updates": "בדוק עדכונים",
+        "checking_updates": "בודק אם קיימים עדכונים...",
+        "up_to_date": "האפליקציה מעודכנת לגרסה האחרונה.",
+        "update_check_error": "לא ניתן לבדוק עדכונים כרגע. בדוק את חיבור האינטרנט ונסה שוב."
     },
 
     "en": {
@@ -298,7 +302,11 @@ TEXT = {
         "update_downloading": "Downloading the update...",
         "update_ready": "The update has been downloaded. MiniNotes will close so the update can be installed. You can reopen the app afterward.",
         "update_download_error": "The update download failed: {error}",
-        "update_install_error": "The update could not be installed: {error}"
+        "update_install_error": "The update could not be installed: {error}",
+        "check_updates": "Check for updates",
+        "checking_updates": "Checking for updates...",
+        "up_to_date": "MiniNotes is up to date.",
+        "update_check_error": "Could not check for updates. Check your internet connection and try again."
     },
 
     "ru": {
@@ -403,7 +411,11 @@ TEXT = {
         "update_downloading": "Загрузка обновления...",
         "update_ready": "Обновление загружено. MiniNotes закроется для установки. После этого приложение можно открыть снова.",
         "update_download_error": "Не удалось загрузить обновление: {error}",
-        "update_install_error": "Не удалось установить обновление: {error}"
+        "update_install_error": "Не удалось установить обновление: {error}",
+        "check_updates": "Проверить обновления",
+        "checking_updates": "Проверка обновлений...",
+        "up_to_date": "У вас установлена последняя версия MiniNotes.",
+        "update_check_error": "Не удалось проверить обновления. Проверьте подключение к интернету и повторите попытку."
     },
 
     "ar": {
@@ -508,7 +520,11 @@ TEXT = {
         "update_downloading": "جارٍ تنزيل التحديث...",
         "update_ready": "تم تنزيل التحديث. سيُغلق MiniNotes لتثبيته. يمكنك فتح التطبيق مجددًا بعد ذلك.",
         "update_download_error": "فشل تنزيل التحديث: {error}",
-        "update_install_error": "تعذر تثبيت التحديث: {error}"
+        "update_install_error": "تعذر تثبيت التحديث: {error}",
+        "check_updates": "التحقق من وجود تحديثات",
+        "checking_updates": "جارٍ التحقق من التحديثات...",
+        "up_to_date": "لديك أحدث إصدار من MiniNotes.",
+        "update_check_error": "تعذر التحقق من التحديثات. تحقق من اتصال الإنترنت وحاول مرة أخرى."
     },
 
     "es": {
@@ -613,7 +629,11 @@ TEXT = {
         "update_downloading": "Descargando la actualización...",
         "update_ready": "La actualización se ha descargado. MiniNotes se cerrará para instalarla. Después podrás abrir la aplicación de nuevo.",
         "update_download_error": "No se pudo descargar la actualización: {error}",
-        "update_install_error": "No se pudo instalar la actualización: {error}"
+        "update_install_error": "No se pudo instalar la actualización: {error}",
+        "check_updates": "Buscar actualizaciones",
+        "checking_updates": "Buscando actualizaciones...",
+        "up_to_date": "MiniNotes está actualizado.",
+        "update_check_error": "No se pudieron comprobar las actualizaciones. Comprueba tu conexión a Internet e inténtalo de nuevo."
     }
 }
 
@@ -2085,6 +2105,17 @@ class SettingsDialog(QDialog):
 
         layout.addWidget(self.version_label)
         layout.addWidget(self.release_label)
+
+        self.check_updates_button = QPushButton(
+            tr("check_updates")
+        )
+        self.check_updates_button.clicked.connect(
+            lambda: self.parent().start_update_check(
+                manual=True,
+                dialog_parent=self
+            )
+        )
+        layout.addWidget(self.check_updates_button)
         layout.addStretch()
 
     def collect(self):
@@ -2171,6 +2202,7 @@ class SettingsDialog(QDialog):
         self.apply_btn.setText(tr("apply"))
         self.ok_btn.setText(tr("ok"))
         self.close_btn.setText(tr("close"))
+        self.check_updates_button.setText(tr("check_updates"))
 
         self.theme_label.setText(tr("theme"))
         self.font_label.setText(tr("font_size"))
@@ -2413,20 +2445,62 @@ class MiniNotes(QWidget):
         self.available_update = None
         QTimer.singleShot(3500, self.start_update_check)
 
-    def start_update_check(self):
+    def start_update_check(self, manual=False, dialog_parent=None):
+        worker = getattr(self, "update_check_worker", None)
+        if worker is not None and worker.isRunning():
+            return
+
+        if manual and dialog_parent is not None:
+            dialog_parent.check_updates_button.setEnabled(False)
+            dialog_parent.check_updates_button.setText(
+                tr("checking_updates")
+            )
+
         self.update_check_worker = UpdateCheckWorker(self)
         self.update_check_worker.result_ready.connect(
-            self.handle_update_check
+            lambda result: self.handle_update_check(
+                result,
+                manual=manual,
+                dialog_parent=dialog_parent
+            )
         )
         self.update_check_worker.start()
 
-    def handle_update_check(self, update_info):
+    def handle_update_check(
+        self,
+        update_info,
+        manual=False,
+        dialog_parent=None
+    ):
+        if manual and dialog_parent is not None:
+            dialog_parent.check_updates_button.setEnabled(True)
+            dialog_parent.check_updates_button.setText(
+                tr("check_updates")
+            )
+
+        message_parent = dialog_parent or self
+
+        if isinstance(update_info, dict) and update_info.get("check_error"):
+            if manual:
+                QMessageBox.warning(
+                    message_parent,
+                    tr("update_available_title"),
+                    tr("update_check_error")
+                )
+            return
+
         if not update_info:
+            if manual:
+                QMessageBox.information(
+                    message_parent,
+                    tr("information"),
+                    tr("up_to_date")
+                )
             return
 
         self.available_update = update_info
 
-        dialog = QMessageBox(self)
+        dialog = QMessageBox(message_parent)
         dialog.setIcon(QMessageBox.Icon.Information)
         dialog.setWindowTitle(tr("update_available_title"))
         dialog.setText(
