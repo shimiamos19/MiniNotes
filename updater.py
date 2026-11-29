@@ -99,8 +99,14 @@ def download_update(update_info):
     folder = tempfile.mkdtemp(prefix="mininotes-update-")
     destination = os.path.join(folder, "MiniNotes-update" + suffix)
 
+    download_url = update_info["url"]
+    if not download_url.startswith(
+        f"https://github.com/{REPOSITORY}/releases/download/"
+    ):
+        raise ValueError("The update URL is not an official MiniNotes release asset.")
+
     request = urllib.request.Request(
-        update_info["url"],
+        download_url,
         headers={"User-Agent": USER_AGENT},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
