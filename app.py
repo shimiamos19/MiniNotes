@@ -48,7 +48,12 @@ class UpdateDownloadWorker(QThread):
 
     def run(self):
         try:
-            self.downloaded.emit(download_update(self.update_info))
+            self.downloaded.emit(
+                download_update(
+                    self.update_info,
+                    self.isInterruptionRequested
+                )
+            )
         except Exception as error:
             self.failed.emit(str(error))
 
@@ -3653,6 +3658,16 @@ class MiniNotes(QWidget):
         """יציאה מלאה ומפורשת מהאפליקציה."""
         if self.shutting_down:
             return
+
+        # Stop background update work before Qt tears down its worker threads.
+        check_worker = getattr(self, "update_check_worker", None)
+        if check_worker is not None and check_worker.isRunning():
+            check_worker.wait(11000)
+
+        download_worker = getattr(self, "update_download_worker", None)
+        if download_worker is not None and download_worker.isRunning():
+            download_worker.requestInterruption()
+            download_worker.wait(31000)
 
         self.shutting_down = True
         self.close_all_floating_windows()
