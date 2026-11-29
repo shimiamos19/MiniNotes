@@ -156,22 +156,62 @@ def install_update(installer_path):
         script = """
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
-$processId = __APP_PROCESS_ID__
-while (Get-Process -Id $processId -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 1 }
+$logDirectory = Join-Path $env:LOCALAPPDATA 'MiniNotes'
+$logPath = Join-Path $logDirectory 'update.log'
 $installer = '__INSTALLER_PATH__'
 $installKey = '__INSTALL_KEY__'
+$appProcessId = __APP_PROCESS_ID__
+
+function Write-UpdateLog {
+    param([string]$Message)
+    $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+    Add-Content -LiteralPath $logPath -Value "[$timestamp] $Message" -Encoding UTF8
+}
+
 try {
+    New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
+    Write-UpdateLog 'Update helper started.'
+    Write-UpdateLog "Waiting for MiniNotes process ID $appProcessId to close."
+
+    $waitDeadline = (Get-Date).AddMinutes(3)
+    while (Get-Process -Id $appProcessId -ErrorAction SilentlyContinue) {
+        if ((Get-Date) -gt $waitDeadline) {
+            throw 'MiniNotes did not close within 3 minutes. The installer was not started.'
+        }
+        Start-Sleep -Seconds 1
+    }
+
+    Write-UpdateLog 'MiniNotes process closed. Starting the installer.'
     $result = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
-    if ($result.ExitCode -ne 0) { throw "Installer exited with code $($result.ExitCode)." }
+    Write-UpdateLog "Installer finished with exit code $($result.ExitCode)."
+    if ($result.ExitCode -ne 0) {
+        throw "Installer exited with code $($result.ExitCode)."
+    }
+
     $entry = Get-ItemProperty -Path $installKey -Name InstallLocation -ErrorAction SilentlyContinue
     $installDir = $entry.InstallLocation
-    if (-not $installDir) { $installDir = Join-Path $env:LOCALAPPDATA 'Programs\\MiniNotes' }
+    if (-not $installDir) {
+        $installDir = Join-Path $env:LOCALAPPDATA 'Programs\MiniNotes'
+    }
     $appPath = Join-Path $installDir 'MiniNotes.exe'
-    if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) { throw 'MiniNotes.exe was not found after installation.' }
+    if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) {
+        throw "MiniNotes.exe was not found at the expected location: $appPath"
+    }
+
+    $installedFile = Get-Item -LiteralPath $appPath
+    Write-UpdateLog "Verified application file: $appPath (modified $($installedFile.LastWriteTime))."
+    Write-UpdateLog 'Update completed. Launching MiniNotes.'
     [System.Windows.Forms.MessageBox]::Show('MiniNotes was updated successfully.', 'MiniNotes update', 'OK', 'Information') | Out-Null
     Start-Process -FilePath $appPath
 } catch {
-    [System.Windows.Forms.MessageBox]::Show("MiniNotes could not be updated.`r`n$($_.Exception.Message)", 'MiniNotes update', 'OK', 'Error') | Out-Null
+    $errorText = $_.Exception.Message
+    try {
+        if (Test-Path -LiteralPath $logDirectory) {
+            Write-UpdateLog "UPDATE FAILED: $errorText"
+        }
+    } catch {}
+    $message = 'MiniNotes could not be updated.' + [Environment]::NewLine + $errorText + [Environment]::NewLine + [Environment]::NewLine + 'Log: ' + $logPath
+    [System.Windows.Forms.MessageBox]::Show($message, 'MiniNotes update', 'OK', 'Error') | Out-Null
 } finally {
     Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
 }
