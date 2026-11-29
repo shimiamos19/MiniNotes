@@ -34,3 +34,59 @@ Name: "{autodesktop}\MiniNotes"; Filename: "{app}\{#MyAppExeName}"; Tasks: deskt
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
+
+
+[Code]
+var
+  LanguagePage: TInputOptionWizardPage;
+
+procedure InitializeWizard;
+var
+  SystemLanguage: string;
+begin
+  LanguagePage := CreateInputOptionPage(
+    wpSelectDir,
+    'MiniNotes language',
+    'Choose the application language',
+    'Select the language MiniNotes should use when it opens for the first time:',
+    True,
+    False
+  );
+
+  LanguagePage.Add('עברית');
+  LanguagePage.Add('English');
+  LanguagePage.Add('Русский');
+  LanguagePage.Add('العربية');
+  LanguagePage.Add('Español');
+
+  SystemLanguage := GetEnv('LANG');
+  LanguagePage.SelectedValueIndex := 1;
+  if Pos('he', Lowercase(SystemLanguage)) > 0 then
+    LanguagePage.SelectedValueIndex := 0
+  else if Pos('ru', Lowercase(SystemLanguage)) > 0 then
+    LanguagePage.SelectedValueIndex := 2
+  else if Pos('ar', Lowercase(SystemLanguage)) > 0 then
+    LanguagePage.SelectedValueIndex := 3
+  else if Pos('es', Lowercase(SystemLanguage)) > 0 then
+    LanguagePage.SelectedValueIndex := 4;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  AppLanguage: string;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    case LanguagePage.SelectedValueIndex of
+      0: AppLanguage := 'he';
+      1: AppLanguage := 'en';
+      2: AppLanguage := 'ru';
+      3: AppLanguage := 'ar';
+      4: AppLanguage := 'es';
+    else
+      AppLanguage := 'en';
+    end;
+
+    RegWriteStringValue(HKCU, 'Software\\MiniNotes', 'Language', AppLanguage);
+  end;
+end;
