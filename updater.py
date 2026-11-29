@@ -1,0 +1,211 @@
+"""Cross-platform update helpers for MiniNotes.
+
+Updates are fetched only from the official GitHub Releases page for this project.
+"""
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+
+REPOSITORY = "shimiamos19/MiniNotes"
+LATEST_RELEASE_API = (
+    f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
+)
+USER_AGENT = "MiniNotes-Updater"
+
+
+def _version_tuple(value):
+    parts = str(value).strip().lstrip("vV").split(".")
+    result = []
+    for part in parts:
+        digits = ""
+        for char in part:
+            if not char.isdigit():
+                break
+            digits += char
+        if not digits:
+            break
+        result.append(int(digits))
+    return tuple(result)
+
+
+def _platform_asset_name():
+    system = platform.system()
+    if system == "Windows":
+        return "MiniNotes-Setup.exe"
+    if system == "Darwin":
+        machine = platform.machine().lower()
+        architecture = "Apple-Silicon" if machine in ("arm64", "aarch64") else "Intel"
+        return f"MiniNotes-macOS-{architecture}.zip"
+    return None
+
+
+def check_for_update(current_version):
+    """Return release metadata when a newer compatible release is available."""
+    request = urllib.request.Request(
+        LATEST_RELEASE_API,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": USER_AGENT,
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        release = json.loads(response.read().decode("utf-8"))
+
+    if release.get("draft") or release.get("prerelease"):
+        return None
+
+    latest_version = str(release.get("tag_name", "")).lstrip("vV")
+    if not latest_version:
+        return None
+
+    if _version_tuple(latest_version) <= _version_tuple(current_version):
+        return None
+
+    expected_name = _platform_asset_name()
+    if not expected_name:
+        return None
+
+    asset = next(
+        (
+            item for item in release.get("assets", [])
+            if item.get("name") == expected_name
+        ),
+        None,
+    )
+    if not asset or not asset.get("browser_download_url"):
+        return None
+
+    return {
+        "version": latest_version,
+        "name": expected_name,
+        "url": asset["browser_download_url"],
+        "release_url": release.get("html_url", ""),
+        "notes": release.get("body", ""),
+        "size": asset.get("size", 0),
+    }
+
+
+def download_update(update_info):
+    """Download the selected official release asset to a private temp folder."""
+    suffix = ".exe" if update_info["name"].lower().endswith(".exe") else ".zip"
+    folder = tempfile.mkdtemp(prefix="mininotes-update-")
+    destination = os.path.join(folder, "MiniNotes-update" + suffix)
+
+    request = urllib.request.Request(
+        update_info["url"],
+        headers={"User-Agent": USER_AGENT},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        expected_size = response.headers.get("Content-Length")
+        total = 0
+        with open(destination, "wb") as output:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > 500 * 1024 * 1024:
+                    raise ValueError("The update file is unexpectedly large.")
+                output.write(chunk)
+
+    if expected_size and total != int(expected_size):
+        raise IOError("The downloaded update is incomplete.")
+
+    if total == 0:
+        raise IOError("The downloaded update is empty.")
+
+    return destination
+
+
+def _safe_extract_zip(zip_path, destination):
+    destination = Path(destination).resolve()
+    with zipfile.ZipFile(zip_path, "r") as archive:
+        for member in archive.infolist():
+            target = (destination / member.filename).resolve()
+            if target != destination and destination not in target.parents:
+                raise ValueError("Unsafe path in update archive.")
+        archive.extractall(destination)
+
+
+def install_update(installer_path):
+    """Start the platform installer. The caller should close the app afterwards."""
+    system = platform.system()
+
+    if system == "Windows":
+        subprocess.Popen(
+            [
+                installer_path,
+                "/SILENT",
+                "/SUPPRESSMSGBOXES",
+                "/NORESTART",
+                "/CLOSEAPPLICATIONS",
+                "/RESTARTAPPLICATIONS",
+            ],
+            close_fds=True,
+        )
+        return
+
+    if system == "Darwin":
+        if not getattr(sys, "frozen", False):
+            raise RuntimeError("Automatic macOS installation requires the packaged app.")
+
+        current_executable = Path(sys.executable).resolve()
+        app_bundle = current_executable.parents[2]
+        if app_bundle.suffix != ".app" or not app_bundle.exists():
+            raise RuntimeError("Could not locate the installed MiniNotes.app bundle.")
+
+        work_dir = Path(installer_path).parent
+        extracted_dir = work_dir / "extracted"
+        extracted_dir.mkdir(exist_ok=True)
+        _safe_extract_zip(installer_path, extracted_dir)
+
+        candidates = list(extracted_dir.rglob("MiniNotes.app"))
+        if not candidates:
+            raise RuntimeError("The downloaded update does not contain MiniNotes.app.")
+        new_bundle = candidates[0]
+
+        pid = os.getpid()
+        target = str(app_bundle)
+        source = str(new_bundle)
+        cleanup = str(work_dir)
+
+        shell_command = (
+            f"while kill -0 {pid} 2>/dev/null; do sleep 1; done; "
+            f"/usr/bin/ditto {shutil.which('true') and '' or ''}"
+            f"{_shell_quote(source)} {_shell_quote(target)}.new && "
+            f"/bin/rm -rf {_shell_quote(target)} && "
+            f"/bin/mv {_shell_quote(target)}.new {_shell_quote(target)} && "
+            f"/usr/bin/open {_shell_quote(target)}; "
+            f"/bin/rm -rf {_shell_quote(cleanup)}"
+        )
+
+        # Run with administrator privileges only when the destination requires it.
+        if os.access(str(app_bundle.parent), os.W_OK):
+            script = work_dir / "install-update.sh"
+            script.write_text("#!/bin/bash\n" + shell_command + "\n", encoding="utf-8")
+            script.chmod(0o700)
+            subprocess.Popen(["/bin/bash", str(script)], start_new_session=True)
+        else:
+            import subprocess as _subprocess
+            applescript_command = 'do shell script "' + shell_command.replace("\\", "\\\\").replace('"', '\\"') + '" with administrator privileges'
+            _subprocess.Popen(
+                ["/usr/bin/osascript", "-e", applescript_command],
+                start_new_session=True,
+            )
+        return
+
+    raise RuntimeError("Automatic updates are not supported on this operating system.")
+
+
+def _shell_quote(value):
+    """Quote a path for a POSIX shell command."""
+    return "'" + str(value).replace("'", "'\\''") + "'"
