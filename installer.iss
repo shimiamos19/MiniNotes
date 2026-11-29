@@ -63,6 +63,7 @@ var
 procedure InitializeWizard;
 var
   SystemLanguage: string;
+  ExistingLanguage: string;
 begin
   LanguagePage := CreateInputOptionPage(
     wpSelectDir,
@@ -92,6 +93,23 @@ begin
     LanguagePage.SelectedValueIndex := 3
   else if SystemLanguage = 'es' then
     LanguagePage.SelectedValueIndex := 4;
+
+  { Silent updates must preserve the language already selected in the app. }
+  if WizardSilent and RegQueryStringValue(
+    HKCU, 'Software\\MiniNotes', 'Language', ExistingLanguage
+  ) then
+  begin
+    if ExistingLanguage = 'he' then
+      LanguagePage.SelectedValueIndex := 0
+    else if ExistingLanguage = 'en' then
+      LanguagePage.SelectedValueIndex := 1
+    else if ExistingLanguage = 'ru' then
+      LanguagePage.SelectedValueIndex := 2
+    else if ExistingLanguage = 'ar' then
+      LanguagePage.SelectedValueIndex := 3
+    else if ExistingLanguage = 'es' then
+      LanguagePage.SelectedValueIndex := 4;
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
