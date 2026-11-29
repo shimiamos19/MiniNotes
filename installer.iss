@@ -1,5 +1,5 @@
 #define MyAppName "MiniNotes"
-#define MyAppVersion "1.5.1"
+#define MyAppVersion "1.5.2"
 #define MyAppPublisher "shimi amos"
 #define MyAppExeName "MiniNotes.exe"
 
