@@ -2267,8 +2267,12 @@ class MiniNotes(QWidget):
         self.notes_list = QListWidget()
         self.notes_list.setMinimumWidth(300)
 
+        self.notes_list.itemClicked.connect(
+            self.show_note_in_dashboard
+        )
+
         self.notes_list.itemDoubleClicked.connect(
-            self.open_note
+            self.open_note_floating
         )
 
         self.notes_label = QLabel(tr("notes"))
@@ -2278,23 +2282,78 @@ class MiniNotes(QWidget):
         right_panel.addWidget(self.notes_label)
         right_panel.addWidget(self.notes_list, 1)
 
-        self.welcome_label = QLabel()
-
-        self.welcome_label.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
-
-        self.welcome_label.setWordWrap(True)
-
-        self.welcome_label.setStyleSheet("""
+        self.note_panel = QFrame()
+        self.note_panel.setObjectName("dashboardNotePanel")
+        self.note_panel.setStyleSheet("""
+            QFrame#dashboardNotePanel {
+                background: #FFFFFF;
+                border: 1px solid #D8E1EC;
+                border-radius: 10px;
+            }
             QLabel {
-                font-size: 18px;
-                padding: 25px;
+                background: transparent;
+                border: none;
             }
         """)
 
+        preview_layout = QVBoxLayout(self.note_panel)
+        preview_layout.setContentsMargins(20, 18, 20, 18)
+        preview_layout.setSpacing(12)
+
+        self.welcome_label = QLabel()
+        self.welcome_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.welcome_label.setWordWrap(True)
+        self.welcome_label.setStyleSheet(
+            "font-size: 18px; padding: 25px; border: none;"
+        )
+
+        self.preview_title = QLabel()
+        self.preview_title.setWordWrap(True)
+        self.preview_title.setStyleSheet(
+            "font-size: 22px; font-weight: bold; border: none;"
+        )
+
+        self.preview_content = QLabel()
+        self.preview_content.setWordWrap(True)
+        self.preview_content.setAlignment(
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight
+        )
+        self.preview_content.setStyleSheet(
+            "font-size: 16px; border: none;"
+        )
+
+        self.preview_due = QLabel()
+        self.preview_due.setStyleSheet(
+            "font-weight: bold; border: none;"
+        )
+
+        preview_buttons = QHBoxLayout()
+        self.preview_edit_button = QPushButton(tr("edit_note"))
+        self.preview_pin_button = QPushButton(tr("pin"))
+        self.preview_delete_button = QPushButton(tr("delete_note"))
+        self.preview_calendar_button = QPushButton(tr("add_calendar"))
+
+        self.preview_edit_button.clicked.connect(self.edit_selected_note)
+        self.preview_pin_button.clicked.connect(self.toggle_selected_pin)
+        self.preview_delete_button.clicked.connect(self.delete_selected_note)
+        self.preview_calendar_button.clicked.connect(self.add_selected_to_calendar)
+
+        preview_buttons.addWidget(self.preview_edit_button)
+        preview_buttons.addWidget(self.preview_pin_button)
+        preview_buttons.addWidget(self.preview_delete_button)
+        preview_buttons.addWidget(self.preview_calendar_button)
+
+        preview_layout.addWidget(self.welcome_label, 1)
+        preview_layout.addWidget(self.preview_title)
+        preview_layout.addWidget(self.preview_content, 1)
+        preview_layout.addWidget(self.preview_due)
+        preview_layout.addLayout(preview_buttons)
+
+        self.current_note_id = None
+        self.set_preview_visible(False)
+
         content.addLayout(right_panel, 1)
-        content.addWidget(self.welcome_label, 1)
+        content.addWidget(self.note_panel, 1)
 
         root.addLayout(content, 1)
 
@@ -2377,7 +2436,7 @@ class MiniNotes(QWidget):
             )
 
         elif chosen == exit_action:
-            self.close()
+            self.exit_application()
 
     def open_settings(self):
         dialog = SettingsDialog(
@@ -2542,7 +2601,95 @@ class MiniNotes(QWidget):
 
         return notes
 
+    def set_preview_visible(self, visible):
+        self.welcome_label.setVisible(not visible)
+        self.preview_title.setVisible(visible)
+        self.preview_content.setVisible(visible)
+        self.preview_due.setVisible(visible)
+        self.preview_edit_button.setVisible(visible)
+        self.preview_pin_button.setVisible(visible)
+        self.preview_delete_button.setVisible(visible)
+        self.preview_calendar_button.setVisible(visible)
+
+    def show_note_in_dashboard(self, item):
+        index = item.data(Qt.ItemDataRole.UserRole)
+        if index is None or not 0 <= index < len(self.notes):
+            return
+
+        note = self.notes[index]
+        self.current_note_id = note.get("id")
+        self.preview_title.setText(note.get("title", ""))
+        self.preview_content.setText(note.get("content", ""))
+
+        due = format_due(note.get("due_datetime"))
+        self.preview_due.setText(f"{tr('due')}: {due}" if due else "")
+        self.preview_calendar_button.setVisible(bool(due))
+        self.preview_pin_button.setText(
+            tr("unpin") if note.get("pinned", False) else tr("pin")
+        )
+
+        self.note_panel.setStyleSheet(f"""
+            QFrame#dashboardNotePanel {{
+                background-color: {COLORS.get(note.get('color'), '#FFFFFF')};
+                border: 1px solid #D8E1EC;
+                border-radius: 10px;
+            }}
+            QLabel {{
+                background: transparent;
+                border: none;
+                color: #243247;
+            }}
+        """)
+        self.set_preview_visible(True)
+
+    def get_selected_note_index(self):
+        for index, note in enumerate(self.notes):
+            if note.get("id") == self.current_note_id:
+                return index
+        return None
+
+    def edit_selected_note(self):
+        index = self.get_selected_note_index()
+        if index is not None:
+            self.edit_note_at_index(index)
+            self.refresh_notes()
+
+    def toggle_selected_pin(self):
+        index = self.get_selected_note_index()
+        if index is None:
+            return
+        note = self.notes[index]
+        note["pinned"] = not note.get("pinned", False)
+        note["updated_at"] = now_in_app_timezone().isoformat(timespec="minutes")
+        self.save_notes()
+        self.refresh_notes()
+
+    def delete_selected_note(self):
+        index = self.get_selected_note_index()
+        if index is None:
+            return
+        answer = QMessageBox.question(
+            self, tr("delete_note"), tr("confirm_delete"),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        note_id = self.notes[index].get("id")
+        window = self.floating_windows.pop(note_id, None)
+        if window:
+            window.shutdown()
+        self.notes.pop(index)
+        self.current_note_id = None
+        self.save_notes()
+        self.refresh_notes()
+
+    def add_selected_to_calendar(self):
+        index = self.get_selected_note_index()
+        if index is not None:
+            export_ics(self.notes[index], self)
+
     def refresh_notes(self):
+        selected_note_id = self.current_note_id
         self.notes_list.clear()
 
         search_text = (
@@ -2595,20 +2742,32 @@ class MiniNotes(QWidget):
 
             visible_count += 1
 
-        if not self.notes:
-            self.welcome_label.setText(
-                f"{tr('empty_title')}\n\n{tr('empty_text')}"
-            )
+        selected_item = None
+        if selected_note_id:
+            for row in range(self.notes_list.count()):
+                item = self.notes_list.item(row)
+                index = item.data(Qt.ItemDataRole.UserRole)
+                if (
+                    index is not None
+                    and 0 <= index < len(self.notes)
+                    and self.notes[index].get("id") == selected_note_id
+                ):
+                    selected_item = item
+                    break
 
-        elif visible_count == 0:
-            self.welcome_label.setText(
-                tr("no_results")
-            )
-
+        if selected_item is not None:
+            self.notes_list.setCurrentItem(selected_item)
+            self.show_note_in_dashboard(selected_item)
         else:
-            self.welcome_label.setText(
-                tr("welcome")
-            )
+            self.current_note_id = None
+            if not self.notes:
+                message = f"{tr('empty_title')}\n\n{tr('empty_text')}"
+            elif visible_count == 0:
+                message = tr("no_results")
+            else:
+                message = tr("welcome")
+            self.welcome_label.setText(message)
+            self.set_preview_visible(False)
 
         self.update_summary()
 
@@ -2651,82 +2810,13 @@ class MiniNotes(QWidget):
             self.save_notes()
             self.refresh_notes()
 
-    def open_note(self, item):
-        index = item.data(
-            Qt.ItemDataRole.UserRole
-        )
-
-        if (
-            index is None
-            or not 0 <= index < len(self.notes)
-        ):
+    def open_note_floating(self, item):
+        index = item.data(Qt.ItemDataRole.UserRole)
+        if index is None or not 0 <= index < len(self.notes):
             return
 
-        dialog = NoteView(
-            self.notes[index],
-            self
-        )
-
-        dialog.exec()
-
-        if dialog.action == "toggle_float":
-            note_id = self.notes[index]["id"]
-
-            if self.notes[index].get("floating", False):
-                self.stop_floating_note(note_id)
-
-            else:
-                self.start_floating_note(
-                    self.notes[index]
-                )
-
-            return
-
-        if dialog.action == "toggle_pin":
-            self.notes[index]["pinned"] = not (
-                self.notes[index].get(
-                    "pinned",
-                    False
-                )
-            )
-
-            self.notes[index]["updated_at"] = (
-                now_in_app_timezone().isoformat(
-                    timespec="minutes"
-                )
-            )
-
-            self.save_notes()
-            self.refresh_notes()
-
-        elif dialog.action == "edit":
-            self.edit_note_at_index(index)
-
-        elif dialog.action == "delete":
-            answer = QMessageBox.question(
-                self,
-                tr("delete_note"),
-                tr("confirm_delete"),
-                QMessageBox.StandardButton.Yes |
-                QMessageBox.StandardButton.No
-            )
-
-            if answer == QMessageBox.StandardButton.Yes:
-                note_id = self.notes[index].get("id")
-
-                if note_id:
-                    window = self.floating_windows.pop(
-                        note_id,
-                        None
-                    )
-
-                    if window:
-                        window.shutdown()
-
-                self.notes.pop(index)
-
-                self.save_notes()
-                self.refresh_notes()
+        self.show_note_in_dashboard(item)
+        self.start_floating_note(self.notes[index])
 
     def edit_note_at_index(self, index):
         if not 0 <= index < len(self.notes):
