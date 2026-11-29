@@ -347,6 +347,200 @@ TEXT = {
         "floating_minimized": "Свернуто",
         "restore_all": "Восстановить все заметки",
         "floating_help": "Показывайте заметки на рабочем столе."
+    },
+
+    "ar": {
+        "app_subtitle": "مكان بسيط لأفكارك",
+        "notes": "ملاحظاتي",
+        "welcome": "مرحبًا بك في MiniNotes\n\nاختر ملاحظة من القائمة لفتحها.",
+        "new_note": "+ إنشاء ملاحظة جديدة",
+        "saved_count": "تم حفظ {n} ملاحظات",
+        "menu": "القائمة",
+        "settings": "الإعدادات",
+        "about": "حول MiniNotes",
+        "exit": "خروج",
+        "new": "ملاحظة جديدة",
+        "edit": "تعديل الملاحظة",
+        "title": "عنوان الملاحظة",
+        "title_ph": "أدخل العنوان...",
+        "content": "محتوى الملاحظة",
+        "content_ph": "اكتب أفكارك هنا...",
+        "add_due": "تحديد تاريخ ووقت للمهمة",
+        "date": "التاريخ:",
+        "time": "الوقت:",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "missing_title": "يرجى إدخال عنوان للملاحظة.",
+        "missing_content": "يرجى إدخال محتوى الملاحظة.",
+        "past_due": "لا يمكن تحديد موعد في الماضي.",
+        "edit_note": "تعديل الملاحظة",
+        "delete_note": "حذف الملاحظة",
+        "close": "إغلاق",
+        "add_calendar": "إضافة إلى التقويم",
+        "due": "موعد المهمة",
+        "confirm_delete": "هل أنت متأكد أنك تريد حذف هذه الملاحظة؟",
+        "info_text": "تطبيق لإدارة الملاحظات والمهام.",
+        "settings_title": "إعدادات MiniNotes",
+        "language": "اللغة",
+        "language_help": "اختر لغة الواجهة.",
+        "notifications": "الإشعارات",
+        "notifications_help": "اعرض إشعارًا على الكمبيوتر عند حلول موعد المهمة.",
+        "enable_notifications": "تفعيل إشعارات مواعيد المهام",
+        "appearance": "المظهر",
+        "theme": "نمط الألوان",
+        "light": "فاتح",
+        "dark": "داكن",
+        "system": "حسب النظام",
+        "font_size": "حجم الخط",
+        "normal": "عادي",
+        "large": "كبير",
+        "backup": "النسخ الاحتياطي والاستعادة",
+        "backup_help": "تصدير ملاحظاتك واستعادتها.",
+        "export_backup": "تصدير نسخة احتياطية",
+        "import_backup": "استيراد نسخة احتياطية",
+        "information": "المعلومات والتحديثات",
+        "version": "الإصدار",
+        "last_update": "تاريخ آخر تحديث",
+        "apply": "تطبيق",
+        "ok": "موافق",
+        "settings_saved": "تم حفظ الإعدادات وتطبيقها.",
+        "save_error": "تعذر حفظ الإعدادات: {error}",
+        "backup_exported": "تم تصدير النسخة الاحتياطية بنجاح.",
+        "backup_imported": "تم استيراد النسخة الاحتياطية بنجاح.",
+        "backup_error": "فشلت عملية النسخ الاحتياطي: {error}",
+        "choose_backup": "اختر ملف النسخة الاحتياطية",
+        "backup_file": "ملفات JSON (*.json)",
+        "calendar_missing": "لم يتم تحديد تاريخ ووقت لهذه الملاحظة.",
+        "calendar_created": "تم إنشاء حدث التقويم وفتحه.",
+        "calendar_error": "تعذر إنشاء حدث في التقويم: {error}",
+        "calendar_open_error": "تم إنشاء ملف التقويم، لكن تعذر فتحه: {path}",
+        "notification_title": "حان موعد المهمة",
+        "notification_text": "{title}",
+        "notification_fallback": "حان موعد المهمة: {title}",
+        "about_title": "حول MiniNotes",
+        "no_tray": "إشعارات سطح المكتب غير متاحة على هذا الكمبيوتر.",
+        "search_ph": "البحث حسب العنوان أو المحتوى...",
+        "sort": "ترتيب حسب",
+        "sort_created": "الأحدث أولاً",
+        "sort_updated": "آخر تحديث",
+        "sort_due": "أقرب موعد للمهمة",
+        "sort_title": "ترتيب أبجدي",
+        "pin": "تثبيت الملاحظة",
+        "unpin": "إلغاء تثبيت الملاحظة",
+        "summary_notes": "ملاحظات",
+        "summary_upcoming": "المهام القادمة",
+        "summary_overdue": "المهام المتأخرة",
+        "empty_title": "ليس لديك ملاحظات بعد",
+        "empty_text": "حان الوقت لإنشاء ملاحظتك الأولى!",
+        "no_results": "لم يتم العثور على ملاحظات مطابقة.",
+        "show_floating": "إظهار على سطح المكتب",
+        "remove_floating": "إزالة من سطح المكتب",
+        "floating_edit": "تعديل",
+        "floating_minimize": "تصغير",
+        "floating_restore": "استعادة",
+        "floating_close": "إغلاق",
+        "floating_notes": "ملاحظات عائمة",
+        "no_floating": "لا توجد ملاحظات عائمة حاليًا.",
+        "floating_minimized": "مصغّرة",
+        "restore_all": "استعادة جميع الملاحظات",
+        "floating_help": "اعرض الملاحظات على سطح المكتب وأعدها إلى هنا."
+    },
+
+    "es": {
+        "app_subtitle": "Un lugar sencillo para tus ideas",
+        "notes": "Mis notas",
+        "welcome": "Te damos la bienvenida a MiniNotes\n\nSelecciona una nota de la lista para abrirla.",
+        "new_note": "+ Crear una nota nueva",
+        "saved_count": "{n} notas guardadas",
+        "menu": "Menú",
+        "settings": "Configuración",
+        "about": "Acerca de MiniNotes",
+        "exit": "Salir",
+        "new": "Nueva nota",
+        "edit": "Editar nota",
+        "title": "Título de la nota",
+        "title_ph": "Escribe un título...",
+        "content": "Contenido de la nota",
+        "content_ph": "Escribe tus ideas aquí...",
+        "add_due": "Establecer fecha y hora para esta tarea",
+        "date": "Fecha:",
+        "time": "Hora:",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "missing_title": "Introduce un título para la nota.",
+        "missing_content": "Introduce el contenido de la nota.",
+        "past_due": "No se puede programar una tarea en el pasado.",
+        "edit_note": "Editar nota",
+        "delete_note": "Eliminar nota",
+        "close": "Cerrar",
+        "add_calendar": "Añadir al calendario",
+        "due": "Fecha límite",
+        "confirm_delete": "¿Seguro que quieres eliminar esta nota?",
+        "info_text": "Una aplicación para gestionar notas y tareas.",
+        "settings_title": "Configuración de MiniNotes",
+        "language": "Idioma",
+        "language_help": "Elige el idioma de la interfaz.",
+        "notifications": "Notificaciones",
+        "notifications_help": "Muestra una notificación cuando llegue la fecha límite de una tarea.",
+        "enable_notifications": "Activar notificaciones de tareas",
+        "appearance": "Apariencia",
+        "theme": "Tema de color",
+        "light": "Claro",
+        "dark": "Oscuro",
+        "system": "Predeterminado del sistema",
+        "font_size": "Tamaño de fuente",
+        "normal": "Normal",
+        "large": "Grande",
+        "backup": "Copia de seguridad y restauración",
+        "backup_help": "Exporta y restaura tus notas.",
+        "export_backup": "Exportar copia de seguridad",
+        "import_backup": "Importar copia de seguridad",
+        "information": "Información y actualizaciones",
+        "version": "Versión",
+        "last_update": "Fecha de actualización",
+        "apply": "Aplicar",
+        "ok": "Aceptar",
+        "settings_saved": "La configuración se ha guardado y aplicado.",
+        "save_error": "No se pudo guardar la configuración: {error}",
+        "backup_exported": "La copia de seguridad se exportó correctamente.",
+        "backup_imported": "La copia de seguridad se importó correctamente.",
+        "backup_error": "La operación de copia de seguridad falló: {error}",
+        "choose_backup": "Selecciona el archivo de copia de seguridad",
+        "backup_file": "Archivos JSON (*.json)",
+        "calendar_missing": "Esta nota no tiene fecha ni hora.",
+        "calendar_created": "El evento del calendario se creó y se abrió.",
+        "calendar_error": "No se pudo crear el evento del calendario: {error}",
+        "calendar_open_error": "El archivo del calendario se creó, pero no se pudo abrir: {path}",
+        "notification_title": "La tarea vence ahora",
+        "notification_text": "{title}",
+        "notification_fallback": "La tarea vence ahora: {title}",
+        "about_title": "Acerca de MiniNotes",
+        "no_tray": "Las notificaciones de escritorio no están disponibles en este equipo.",
+        "search_ph": "Buscar por título o contenido...",
+        "sort": "Ordenar por",
+        "sort_created": "Notas más recientes",
+        "sort_updated": "Actualizadas recientemente",
+        "sort_due": "Próxima fecha límite",
+        "sort_title": "Orden alfabético",
+        "pin": "Fijar nota",
+        "unpin": "Desfijar nota",
+        "summary_notes": "Notas",
+        "summary_upcoming": "Tareas próximas",
+        "summary_overdue": "Tareas vencidas",
+        "empty_title": "Todavía no tienes notas",
+        "empty_text": "¡Es hora de crear tu primera nota!",
+        "no_results": "No se encontraron notas.",
+        "show_floating": "Mostrar en el escritorio",
+        "remove_floating": "Quitar del escritorio",
+        "floating_edit": "Editar",
+        "floating_minimize": "Minimizar",
+        "floating_restore": "Restaurar",
+        "floating_close": "Cerrar",
+        "floating_notes": "Notas flotantes",
+        "no_floating": "No hay notas flotantes.",
+        "floating_minimized": "Minimizada",
+        "restore_all": "Restaurar todas las notas",
+        "floating_help": "Muestra notas en el escritorio y restáuralas aquí."
     }
 }
 
@@ -558,7 +752,7 @@ def save_notes(notes):
 
 
 def direction():
-    if CURRENT_SETTINGS.get("language") == "he":
+    if CURRENT_SETTINGS.get("language") in ("he", "ar"):
         return Qt.LayoutDirection.RightToLeft
 
     return Qt.LayoutDirection.LeftToRight
@@ -879,6 +1073,16 @@ class NoteEditor(QDialog):
         elif CURRENT_SETTINGS.get("language") == "en":
             calendar_locale = QLocale(
                 QLocale.Language.English
+            )
+
+        elif CURRENT_SETTINGS.get("language") == "ar":
+            calendar_locale = QLocale(
+                QLocale.Language.Arabic
+            )
+
+        elif CURRENT_SETTINGS.get("language") == "es":
+            calendar_locale = QLocale(
+                QLocale.Language.Spanish
             )
 
         else:
@@ -1652,6 +1856,15 @@ class SettingsDialog(QDialog):
         self.language_combo.addItem(
             "Русский",
             "ru"
+        )
+
+        self.language_combo.addItem(
+            "العربية",
+            "ar"
+        )
+        self.language_combo.addItem(
+            "Español",
+            "es"
         )
 
         index = self.language_combo.findData(
