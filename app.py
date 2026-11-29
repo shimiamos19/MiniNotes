@@ -23,7 +23,7 @@ from PySide6.QtGui import QIcon, QDesktopServices
 from updater import check_for_update, download_update, install_update
 
 
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.5.2"
 RELEASE_DATE = "29/11/2026"
 
 
