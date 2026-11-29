@@ -59,15 +59,17 @@ begin
   LanguagePage.Add('العربية');
   LanguagePage.Add('Español');
 
-  SystemLanguage := GetEnv('LANG');
+  SystemLanguage := ActiveLanguage;
+  LanguagePage.SetCaption(CustomMessage('AppLangTitle'));
+  LanguagePage.SetDescription(CustomMessage('AppLangDescription'));
   LanguagePage.SelectedValueIndex := 1;
-  if Pos('he', Lowercase(SystemLanguage)) > 0 then
+  if SystemLanguage = 'he' then
     LanguagePage.SelectedValueIndex := 0
-  else if Pos('ru', Lowercase(SystemLanguage)) > 0 then
+  else if SystemLanguage = 'ru' then
     LanguagePage.SelectedValueIndex := 2
-  else if Pos('ar', Lowercase(SystemLanguage)) > 0 then
+  else if SystemLanguage = 'ar' then
     LanguagePage.SelectedValueIndex := 3
-  else if Pos('es', Lowercase(SystemLanguage)) > 0 then
+  else if SystemLanguage = 'es' then
     LanguagePage.SelectedValueIndex := 4;
 end;
 
