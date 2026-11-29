@@ -147,32 +147,44 @@ def install_update(installer_path):
     system = platform.system()
 
     if system == "Windows":
-        work_dir = Path(installer_path).parent
-        script = work_dir / "install-update.cmd"
         process_id = os.getpid()
-        installer = str(installer_path).replace('"', '""')
-
-        script_content = (
-            "@echo off\r\n"
-            ":wait_for_app\r\n"
-            f'tasklist /FI "PID eq {process_id}" | find "{process_id}" >nul\r\n'
-            "if not errorlevel 1 (\r\n"
-            "  timeout /t 1 /nobreak >nul\r\n"
-            "  goto wait_for_app\r\n"
-            ")\r\n"
-            f'start /wait "" "{installer}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART\r\n'
-            'for /f "tokens=2,*" %%A in (\'reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{B8D1F70D-3E4D-4C8A-9F4A-7C3A2D8E1F50}_is1" /v InstallLocation 2^>nul ^| find "InstallLocation"\') do set "INSTALL_DIR=%%B"\r\n'
-            'if not defined INSTALL_DIR set "INSTALL_DIR=%LOCALAPPDATA%\\Programs\\MiniNotes"\r\n'
-            'if exist "%INSTALL_DIR%\\MiniNotes.exe" start "" "%INSTALL_DIR%\\MiniNotes.exe"\r\n'
-            'del "%~f0"\r\n'
+        installer = str(installer_path).replace("'", "''")
+        install_key = (
+            "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
+            "{B8D1F70D-3E4D-4C8A-9F4A-7C3A2D8E1F50}_is1"
         )
-        script.write_text(script_content, encoding="utf-8")
+
+        powershell_command = (
+            f"$processId = {process_id}; "
+            "while (Get-Process -Id $processId -ErrorAction SilentlyContinue) "
+            "{ Start-Sleep -Seconds 1 }; "
+            f"$installer = '{installer}'; "
+            "Start-Process -FilePath $installer "
+            "-ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait; "
+            f"$installKey = '{install_key}'; "
+            "$installDir = (Get-ItemProperty -Path $installKey "
+            "-Name InstallLocation -ErrorAction SilentlyContinue).InstallLocation; "
+            "if (-not $installDir) { "
+            "$installDir = Join-Path $env:LOCALAPPDATA 'Programs\\MiniNotes' }; "
+            "$appPath = Join-Path $installDir 'MiniNotes.exe'; "
+            "if (Test-Path $appPath) { Start-Process -FilePath $appPath }"
+        )
+
         creation_flags = (
             getattr(subprocess, "DETACHED_PROCESS", 0)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
         )
         subprocess.Popen(
-            ["cmd.exe", "/c", str(script)],
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-WindowStyle",
+                "Hidden",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                powershell_command,
+            ],
             creationflags=creation_flags,
             close_fds=True,
         )
