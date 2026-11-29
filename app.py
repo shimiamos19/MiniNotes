@@ -2639,7 +2639,7 @@ class MiniNotes(QWidget):
         self.update_progress_box.close()
 
         try:
-            install_update(installer_path)
+            install_update(installer_path, self.available_update.get("version"))
             self.exit_application()
 
         except Exception as error:
