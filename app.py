@@ -1149,7 +1149,7 @@ class FloatingNote(QWidget):
             | Qt.WindowType.WindowStaysOnTopHint
         )
 
-        super().__init__(parent, flags)
+        super().__init__(None, flags)
 
         self.main_window = parent
         self.note_id = note["id"]
@@ -2069,6 +2069,7 @@ class MiniNotes(QWidget):
         self.notified = set()
 
         self.floating_windows = {}
+        self.shutting_down = False
 
         self.setWindowTitle("MiniNotes")
         self.setMinimumSize(850, 620)
@@ -3053,7 +3054,7 @@ class MiniNotes(QWidget):
         )
 
         exit_action.triggered.connect(
-            self.close
+            self.exit_application
         )
 
         self.tray.setContextMenu(menu)
@@ -3176,16 +3177,27 @@ class MiniNotes(QWidget):
     # סגירת האפליקציה
     # -----------------------------------------
 
-    def closeEvent(self, event):
-        # שומרים את המיקום והגודל של החלונות
-        # אבל לא מבטלים את מצב הפתק הצף.
+    def exit_application(self):
+        """יציאה מלאה ומפורשת מהאפליקציה."""
+        if self.shutting_down:
+            return
+
+        self.shutting_down = True
         self.close_all_floating_windows()
-
         self.save_notes()
-
         self.tray.hide()
+        self.close()
+        QApplication.quit()
 
-        event.accept()
+    def closeEvent(self, event):
+        # סגירת הדאשבורד רק מסתירה אותו.
+        # הפתקים הצפים וסמל המגש ממשיכים לפעול.
+        if self.shutting_down:
+            event.accept()
+            return
+
+        self.hide()
+        event.ignore()
 
 
 if __name__ == "__main__":
