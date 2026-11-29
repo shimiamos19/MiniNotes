@@ -161,7 +161,7 @@ $installer = '__INSTALLER_PATH__'
 $installKey = '__INSTALL_KEY__'
 $appProcessId = __APP_PROCESS_ID__
 $expectedVersion = '__EXPECTED_VERSION__'
-$scriptRevision = '1.5.7'
+$scriptRevision = '1.5.8'
 
 function Write-UpdateLog {
     param([string]$Message)
@@ -173,17 +173,49 @@ try {
     New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
     Write-UpdateLog "Update helper started. Script revision: $scriptRevision. Target version: $expectedVersion."
     Add-Type -AssemblyName System.Windows.Forms
-    Write-UpdateLog "Waiting for MiniNotes process ID $appProcessId to close."
 
-    $waitDeadline = (Get-Date).AddMinutes(3)
-    while (Get-Process -Id $appProcessId -ErrorAction SilentlyContinue) {
-        if ((Get-Date) -gt $waitDeadline) {
-            throw 'MiniNotes did not close within 3 minutes. The installer was not started.'
+    # Ask every running MiniNotes instance to close normally first.
+    $processDeadline = (Get-Date).AddSeconds(25)
+    while ((Get-Date) -lt $processDeadline) {
+        $running = @(Get-Process -Name 'MiniNotes' -ErrorAction SilentlyContinue)
+        if ($running.Count -eq 0) {
+            break
+        }
+
+        foreach ($process in $running) {
+            try {
+                if ($process.MainWindowHandle -ne 0) {
+                    [void]$process.CloseMainWindow()
+                }
+            } catch {
+                Write-UpdateLog "Could not request graceful close for process $($process.Id): $($_.Exception.Message)"
+            }
         }
         Start-Sleep -Seconds 1
     }
 
-    Write-UpdateLog 'MiniNotes process closed. Starting the installer.'
+    # Do not let a hidden/tray instance keep the installer from replacing files.
+    $remaining = @(Get-Process -Name 'MiniNotes' -ErrorAction SilentlyContinue)
+    if ($remaining.Count -gt 0) {
+        $remainingIds = ($remaining | ForEach-Object { $_.Id }) -join ', '
+        Write-UpdateLog "Graceful close timed out. Force-stopping remaining MiniNotes process IDs: $remainingIds"
+        foreach ($process in $remaining) {
+            try {
+                Stop-Process -Id $process.Id -Force -ErrorAction Stop
+            } catch {
+                Write-UpdateLog "Could not stop process $($process.Id): $($_.Exception.Message)"
+            }
+        }
+        Start-Sleep -Seconds 2
+    }
+
+    $remaining = @(Get-Process -Name 'MiniNotes' -ErrorAction SilentlyContinue)
+    if ($remaining.Count -gt 0) {
+        $remainingIds = ($remaining | ForEach-Object { $_.Id }) -join ', '
+        throw "MiniNotes processes are still running after close attempts. Process IDs: $remainingIds"
+    }
+
+    Write-UpdateLog "All MiniNotes processes are closed. Previous app process ID: $appProcessId. Starting installer."
     $result = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
     Write-UpdateLog "Installer finished with exit code $($result.ExitCode)."
     if ($result.ExitCode -ne 0) {
@@ -213,7 +245,9 @@ try {
         }
     } catch {}
     $message = 'MiniNotes could not be updated.' + [Environment]::NewLine + $errorText + [Environment]::NewLine + [Environment]::NewLine + 'Log: ' + $logPath
-    [System.Windows.Forms.MessageBox]::Show($message, 'MiniNotes update', 'OK', 'Error') | Out-Null
+    try {
+        [System.Windows.Forms.MessageBox]::Show($message, 'MiniNotes update', 'OK', 'Error') | Out-Null
+    } catch {}
 } finally {
     Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
 }
