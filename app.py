@@ -702,6 +702,85 @@ def save_settings(settings):
     os.replace(temporary_file, SETTINGS_FILE)
 
 
+
+LANGUAGE_NAMES = {
+    "he": "עברית", "en": "English", "ru": "Русский",
+    "ar": "العربية", "es": "Español"
+}
+
+
+def system_language_code():
+    code = QLocale.system().name().split("_")[0].lower()
+    return code if code in LANGUAGE_NAMES else "en"
+
+
+def read_installer_language():
+    if sys.platform != "win32":
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\\MiniNotes") as key:
+            language, _ = winreg.QueryValueEx(key, "Language")
+        return language if language in LANGUAGE_NAMES else None
+    except (OSError, ImportError):
+        return None
+
+
+def has_saved_language():
+    try:
+        with open(SETTINGS_FILE, "r", encoding="utf-8") as file:
+            saved = json.load(file)
+        return isinstance(saved, dict) and saved.get("language") in LANGUAGE_NAMES
+    except (OSError, json.JSONDecodeError):
+        return False
+
+
+class FirstRunLanguageDialog(QDialog):
+    UI_TEXT = {
+        "he": ("בחירת שפה", "בחרו את שפת הממשק של MiniNotes", "המשך"),
+        "en": ("Choose your language", "Choose the MiniNotes interface language", "Continue"),
+        "ru": ("Выбор языка", "Выберите язык интерфейса MiniNotes", "Продолжить"),
+        "ar": ("اختيار اللغة", "اختر لغة واجهة MiniNotes", "متابعة"),
+        "es": ("Elegir idioma", "Elige el idioma de MiniNotes", "Continuar")
+    }
+
+    def __init__(self, initial_language="en", parent=None):
+        super().__init__(parent)
+        self.selected_language = initial_language if initial_language in LANGUAGE_NAMES else "en"
+        self.setMinimumWidth(390)
+        self.setWindowTitle("MiniNotes")
+        layout = QVBoxLayout(self)
+        self.title_label = QLabel()
+        self.title_label.setStyleSheet("font-size: 21px; font-weight: bold;")
+        self.description_label = QLabel()
+        self.language_combo = QComboBox()
+        for code in ("he", "en", "ru", "ar", "es"):
+            self.language_combo.addItem(LANGUAGE_NAMES[code], code)
+        index = self.language_combo.findData(self.selected_language)
+        self.language_combo.setCurrentIndex(max(0, index))
+        self.continue_button = QPushButton()
+        self.continue_button.setDefault(True)
+        self.continue_button.clicked.connect(self.accept)
+        self.language_combo.currentIndexChanged.connect(self.update_language)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.description_label)
+        layout.addWidget(self.language_combo)
+        layout.addWidget(self.continue_button)
+        self.update_language()
+
+    def update_language(self):
+        self.selected_language = self.language_combo.currentData() or "en"
+        title, description, continue_text = self.UI_TEXT[self.selected_language]
+        self.title_label.setText(title)
+        self.description_label.setText(description)
+        self.continue_button.setText(continue_text)
+        layout_direction = (
+            Qt.LayoutDirection.RightToLeft
+            if self.selected_language in ("he", "ar")
+            else Qt.LayoutDirection.LeftToRight
+        )
+        self.setLayoutDirection(layout_direction)
+
 def now_in_app_timezone():
     return datetime.now().replace(
         second=0,
@@ -3769,6 +3848,16 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
 
     settings = load_settings()
+
+    if not has_saved_language():
+        initial_language = read_installer_language() or system_language_code()
+        language_dialog = FirstRunLanguageDialog(initial_language)
+        language_dialog.exec()
+        settings["language"] = language_dialog.selected_language
+        try:
+            save_settings(settings)
+        except OSError:
+            pass
 
     CURRENT_SETTINGS.clear()
     CURRENT_SETTINGS.update(settings)
