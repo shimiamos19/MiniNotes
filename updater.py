@@ -212,11 +212,11 @@ try {
         )
         if os.access(str(app_bundle.parent), os.W_OK):
             script_path = work_dir / "install-update.sh"
-            script_path.write_text("#!/bin/bash\\n" + shell_command + "\\n", encoding="utf-8")
+            script_path.write_text("#!/bin/bash\n" + shell_command + "\n", encoding="utf-8")
             script_path.chmod(0o700)
             subprocess.Popen(["/bin/bash", str(script_path)], start_new_session=True)
         else:
-            applescript_command = 'do shell script "' + shell_command.replace("\\\\", "\\\\\\\\").replace('"', '\\\"') + '" with administrator privileges'
+            applescript_command = 'do shell script "' + shell_command.replace("\\", "\\\\").replace('"', '\\"') + '" with administrator privileges'
             subprocess.Popen(["/usr/bin/osascript", "-e", applescript_command], start_new_session=True)
         return
 
