@@ -15,14 +15,47 @@ from PySide6.QtWidgets import (
 )
 
 from PySide6.QtCore import (
-    Qt, QDate, QTime, QUrl, QTimer, QLocale, QPoint
+    Qt, QDate, QTime, QUrl, QTimer, QLocale, QPoint, QThread, Signal
 )
 
 from PySide6.QtGui import QIcon, QDesktopServices
 
+from updater import check_for_update, download_update, install_update
 
-APP_VERSION = "1.5.0"
-RELEASE_DATE = "25/11/2026"
+
+APP_VERSION = "1.5.1"
+RELEASE_DATE = "29/11/2026"
+
+
+class UpdateCheckWorker(QThread):
+    result_ready = Signal(object)
+
+    def run(self):
+        try:
+            self.result_ready.emit(check_for_update(APP_VERSION))
+        except Exception:
+            # Update checks must never prevent the app from starting.
+            self.result_ready.emit(None)
+
+
+class UpdateDownloadWorker(QThread):
+    downloaded = Signal(str)
+    failed = Signal(str)
+
+    def __init__(self, update_info, parent=None):
+        super().__init__(parent)
+        self.update_info = update_info
+
+    def run(self):
+        try:
+            self.downloaded.emit(
+                download_update(
+                    self.update_info,
+                    self.isInterruptionRequested
+                )
+            )
+        except Exception as error:
+            self.failed.emit(str(error))
 
 
 def resource_path(relative_path):
@@ -152,7 +185,15 @@ TEXT = {
         "no_floating": "אין כרגע פתקים צפים.",
         "floating_minimized": "ממוזער",
         "restore_all": "החזר את כל הפתקים",
-        "floating_help": "אפשר להציג פתקים על שולחן העבודה ולהחזיר אותם לכאן."
+        "floating_help": "אפשר להציג פתקים על שולחן העבודה ולהחזיר אותם לכאן.",
+        "update_available_title": "עדכון חדש זמין",
+        "update_available_text": "גרסה {version} של MiniNotes זמינה. האם ברצונך להתקין אותה עכשיו?",
+        "update_install": "עדכן עכשיו",
+        "update_later": "מאוחר יותר",
+        "update_downloading": "מוריד את העדכון...",
+        "update_ready": "העדכון הורד. האפליקציה תיסגר ותתקין את העדכון. לאחר מכן ניתן לפתוח אותה מחדש.",
+        "update_download_error": "הורדת העדכון נכשלה: {error}",
+        "update_install_error": "התקנת העדכון נכשלה: {error}"
     },
 
     "en": {
@@ -249,7 +290,15 @@ TEXT = {
         "no_floating": "There are no floating notes.",
         "floating_minimized": "Minimized",
         "restore_all": "Restore all notes",
-        "floating_help": "Show notes on your desktop and restore them here."
+        "floating_help": "Show notes on your desktop and restore them here.",
+        "update_available_title": "A new update is available",
+        "update_available_text": "MiniNotes version {version} is available. Would you like to install it now?",
+        "update_install": "Update now",
+        "update_later": "Later",
+        "update_downloading": "Downloading the update...",
+        "update_ready": "The update has been downloaded. MiniNotes will close so the update can be installed. You can reopen the app afterward.",
+        "update_download_error": "The update download failed: {error}",
+        "update_install_error": "The update could not be installed: {error}"
     },
 
     "ru": {
@@ -346,7 +395,15 @@ TEXT = {
         "no_floating": "Нет плавающих заметок.",
         "floating_minimized": "Свернуто",
         "restore_all": "Восстановить все заметки",
-        "floating_help": "Показывайте заметки на рабочем столе."
+        "floating_help": "Показывайте заметки на рабочем столе.",
+        "update_available_title": "Доступно новое обновление",
+        "update_available_text": "Доступна версия MiniNotes {version}. Установить её сейчас?",
+        "update_install": "Обновить сейчас",
+        "update_later": "Позже",
+        "update_downloading": "Загрузка обновления...",
+        "update_ready": "Обновление загружено. MiniNotes закроется для установки. После этого приложение можно открыть снова.",
+        "update_download_error": "Не удалось загрузить обновление: {error}",
+        "update_install_error": "Не удалось установить обновление: {error}"
     },
 
     "ar": {
@@ -443,7 +500,15 @@ TEXT = {
         "no_floating": "لا توجد ملاحظات عائمة حاليًا.",
         "floating_minimized": "مصغّرة",
         "restore_all": "استعادة جميع الملاحظات",
-        "floating_help": "اعرض الملاحظات على سطح المكتب وأعدها إلى هنا."
+        "floating_help": "اعرض الملاحظات على سطح المكتب وأعدها إلى هنا.",
+        "update_available_title": "يتوفر تحديث جديد",
+        "update_available_text": "يتوفر الإصدار {version} من MiniNotes. هل تريد تثبيته الآن؟",
+        "update_install": "تحديث الآن",
+        "update_later": "لاحقًا",
+        "update_downloading": "جارٍ تنزيل التحديث...",
+        "update_ready": "تم تنزيل التحديث. سيُغلق MiniNotes لتثبيته. يمكنك فتح التطبيق مجددًا بعد ذلك.",
+        "update_download_error": "فشل تنزيل التحديث: {error}",
+        "update_install_error": "تعذر تثبيت التحديث: {error}"
     },
 
     "es": {
@@ -540,7 +605,15 @@ TEXT = {
         "no_floating": "No hay notas flotantes.",
         "floating_minimized": "Minimizada",
         "restore_all": "Restaurar todas las notas",
-        "floating_help": "Muestra notas en el escritorio y restáuralas aquí."
+        "floating_help": "Muestra notas en el escritorio y restáuralas aquí.",
+        "update_available_title": "Hay una nueva actualización",
+        "update_available_text": "La versión {version} de MiniNotes está disponible. ¿Quieres instalarla ahora?",
+        "update_install": "Actualizar ahora",
+        "update_later": "Más tarde",
+        "update_downloading": "Descargando la actualización...",
+        "update_ready": "La actualización se ha descargado. MiniNotes se cerrará para instalarla. Después podrás abrir la aplicación de nuevo.",
+        "update_download_error": "No se pudo descargar la actualización: {error}",
+        "update_install_error": "No se pudo instalar la actualización: {error}"
     }
 }
 
@@ -2335,6 +2408,109 @@ class MiniNotes(QWidget):
             300,
             self.restore_floating_notes
         )
+
+        # Check for a newer official release after the interface has loaded.
+        self.available_update = None
+        QTimer.singleShot(3500, self.start_update_check)
+
+    def start_update_check(self):
+        self.update_check_worker = UpdateCheckWorker(self)
+        self.update_check_worker.result_ready.connect(
+            self.handle_update_check
+        )
+        self.update_check_worker.start()
+
+    def handle_update_check(self, update_info):
+        if not update_info:
+            return
+
+        self.available_update = update_info
+
+        dialog = QMessageBox(self)
+        dialog.setIcon(QMessageBox.Icon.Information)
+        dialog.setWindowTitle(tr("update_available_title"))
+        dialog.setText(
+            tr(
+                "update_available_text",
+                version=update_info["version"]
+            )
+        )
+
+        release_notes = (update_info.get("notes") or "").strip()
+        if release_notes:
+            dialog.setInformativeText(release_notes[:1500])
+
+        update_button = dialog.addButton(
+            tr("update_install"),
+            QMessageBox.ButtonRole.AcceptRole
+        )
+        dialog.addButton(
+            tr("update_later"),
+            QMessageBox.ButtonRole.RejectRole
+        )
+
+        dialog.exec()
+
+        if dialog.clickedButton() == update_button:
+            self.start_update_download()
+
+    def start_update_download(self):
+        if not self.available_update:
+            return
+
+        self.update_progress_box = QMessageBox(self)
+        self.update_progress_box.setWindowTitle(
+            tr("update_available_title")
+        )
+        self.update_progress_box.setText(
+            tr("update_downloading")
+        )
+        self.update_progress_box.setStandardButtons(
+            QMessageBox.StandardButton.NoButton
+        )
+        self.update_progress_box.show()
+
+        self.update_download_worker = UpdateDownloadWorker(
+            self.available_update,
+            self
+        )
+        self.update_download_worker.downloaded.connect(
+            self.finish_update_download
+        )
+        self.update_download_worker.failed.connect(
+            self.fail_update_download
+        )
+        self.update_download_worker.start()
+
+    def finish_update_download(self, installer_path):
+        self.update_progress_box.close()
+
+        try:
+            QMessageBox.information(
+                self,
+                tr("update_available_title"),
+                tr("update_ready")
+            )
+            install_update(installer_path)
+            self.exit_application()
+
+        except Exception as error:
+            QMessageBox.warning(
+                self,
+                tr("update_available_title"),
+                tr("update_install_error", error=error)
+            )
+
+    def fail_update_download(self, error):
+        self.update_progress_box.close()
+        if self.shutting_down:
+            return
+        QMessageBox.warning(
+            self,
+            tr("update_available_title"),
+            tr("update_download_error", error=error)
+        )
+
     def create_interface(self):
 
         root = QVBoxLayout(self)
@@ -3486,6 +3662,17 @@ class MiniNotes(QWidget):
             return
 
         self.shutting_down = True
+
+        # Stop background update work before Qt tears down its worker threads.
+        check_worker = getattr(self, "update_check_worker", None)
+        if check_worker is not None and check_worker.isRunning():
+            check_worker.wait(11000)
+
+        download_worker = getattr(self, "update_download_worker", None)
+        if download_worker is not None and download_worker.isRunning():
+            download_worker.requestInterruption()
+            download_worker.wait(31000)
+
         self.close_all_floating_windows()
         self.save_notes()
         self.tray.hide()
