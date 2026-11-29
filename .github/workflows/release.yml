@@ -34,7 +34,7 @@ jobs:
             throw "Invalid release tag version: $env:GITHUB_REF_NAME"
           }
           $env:MININOTES_VERSION = $version
-          @'
+          $pythonScript = @'
           import os
           import re
           from pathlib import Path
@@ -65,7 +65,8 @@ jobs:
           if count != 1:
               raise SystemExit("Could not update MyAppVersion in installer.iss")
           installer_path.write_text(installer_text, encoding="utf-8")
-          '@ | python -
+          '@
+          $pythonScript | python -
           Write-Host "Building MiniNotes version $version"
       - name: Check Python syntax
         run: python -m py_compile app.py updater.py
