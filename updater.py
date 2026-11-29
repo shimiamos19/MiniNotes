@@ -131,14 +131,13 @@ def download_update(update_info):
     return destination
 
 
-def _safe_extract_zip(zip_path, destination):
+def _validate_zip_paths(zip_path, destination):
     destination = Path(destination).resolve()
     with zipfile.ZipFile(zip_path, "r") as archive:
         for member in archive.infolist():
             target = (destination / member.filename).resolve()
             if target != destination and destination not in target.parents:
                 raise ValueError("Unsafe path in update archive.")
-        archive.extractall(destination)
 
 
 def install_update(installer_path):
@@ -189,7 +188,11 @@ def install_update(installer_path):
         work_dir = Path(installer_path).parent
         extracted_dir = work_dir / "extracted"
         extracted_dir.mkdir(exist_ok=True)
-        _safe_extract_zip(installer_path, extracted_dir)
+        _validate_zip_paths(installer_path, extracted_dir)
+        subprocess.run(
+            ["/usr/bin/ditto", "-x", "-k", installer_path, str(extracted_dir)],
+            check=True,
+        )
 
         candidates = list(extracted_dir.rglob("MiniNotes.app"))
         if not candidates:
