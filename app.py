@@ -719,7 +719,7 @@ def read_installer_language():
         return None
     try:
         import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\\MiniNotes") as key:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\MiniNotes") as key:
             language, _ = winreg.QueryValueEx(key, "Language")
         return language if language in LANGUAGE_NAMES else None
     except (OSError, ImportError):
