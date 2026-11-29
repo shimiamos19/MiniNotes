@@ -143,108 +143,84 @@ def _validate_zip_paths(zip_path, destination):
 
 
 def install_update(installer_path):
-    """Start the platform installer. The caller should close the app afterwards."""
+    """Launch the platform installer and report its actual result."""
     system = platform.system()
 
     if system == "Windows":
         process_id = os.getpid()
-        installer = str(installer_path).replace("'", "''")
+        installer = str(Path(installer_path).resolve()).replace("'", "''")
         install_key = (
             "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
             "{B8D1F70D-3E4D-4C8A-9F4A-7C3A2D8E1F50}_is1"
         )
-
-        powershell_command = (
-            f"$processId = {process_id}; "
-            "while (Get-Process -Id $processId -ErrorAction SilentlyContinue) "
-            "{ Start-Sleep -Seconds 1 }; "
-            f"$installer = '{installer}'; "
-            "Start-Process -FilePath $installer "
-            "-ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait; "
-            f"$installKey = '{install_key}'; "
-            "$installDir = (Get-ItemProperty -Path $installKey "
-            "-Name InstallLocation -ErrorAction SilentlyContinue).InstallLocation; "
-            "if (-not $installDir) { "
-            "$installDir = Join-Path $env:LOCALAPPDATA 'Programs\\MiniNotes' }; "
-            "$appPath = Join-Path $installDir 'MiniNotes.exe'; "
-            "if (Test-Path $appPath) { Start-Process -FilePath $appPath }"
-        )
-
-        creation_flags = (
-            getattr(subprocess, "DETACHED_PROCESS", 0)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        )
-        subprocess.Popen(
-            [
-                "powershell.exe",
-                "-NoProfile",
-                "-WindowStyle",
-                "Hidden",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-Command",
-                powershell_command,
-            ],
-            creationflags=creation_flags,
-            close_fds=True,
-        )
+        script = """
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+$processId = __APP_PROCESS_ID__
+while (Get-Process -Id $processId -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 1 }
+$installer = '__INSTALLER_PATH__'
+$installKey = '__INSTALL_KEY__'
+try {
+    $result = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+    if ($result.ExitCode -ne 0) { throw "Installer exited with code $($result.ExitCode)." }
+    $entry = Get-ItemProperty -Path $installKey -Name InstallLocation -ErrorAction SilentlyContinue
+    $installDir = $entry.InstallLocation
+    if (-not $installDir) { $installDir = Join-Path $env:LOCALAPPDATA 'Programs\\MiniNotes' }
+    $appPath = Join-Path $installDir 'MiniNotes.exe'
+    if (-not (Test-Path -LiteralPath $appPath -PathType Leaf)) { throw 'MiniNotes.exe was not found after installation.' }
+    [System.Windows.Forms.MessageBox]::Show('MiniNotes was updated successfully.', 'MiniNotes update', 'OK', 'Information') | Out-Null
+    Start-Process -FilePath $appPath
+} catch {
+    [System.Windows.Forms.MessageBox]::Show("MiniNotes could not be updated.`r`n$($_.Exception.Message)", 'MiniNotes update', 'OK', 'Error') | Out-Null
+} finally {
+    Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+}
+"""
+        script = script.replace("__APP_PROCESS_ID__", str(process_id))
+        script = script.replace("__INSTALLER_PATH__", installer)
+        script = script.replace("__INSTALL_KEY__", install_key)
+        script_path = Path(installer_path).with_name("install-update.ps1")
+        script_path.write_text(script, encoding="utf-8-sig")
+        creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", str(script_path)], creationflags=creation_flags, close_fds=True)
         return
 
     if system == "Darwin":
         if not getattr(sys, "frozen", False):
             raise RuntimeError("Automatic macOS installation requires the packaged app.")
-
         current_executable = Path(sys.executable).resolve()
         app_bundle = current_executable.parents[2]
         if app_bundle.suffix != ".app" or not app_bundle.exists():
             raise RuntimeError("Could not locate the installed MiniNotes.app bundle.")
-
         work_dir = Path(installer_path).parent
         extracted_dir = work_dir / "extracted"
         extracted_dir.mkdir(exist_ok=True)
         _validate_zip_paths(installer_path, extracted_dir)
-        subprocess.run(
-            ["/usr/bin/ditto", "-x", "-k", installer_path, str(extracted_dir)],
-            check=True,
-        )
-
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", installer_path, str(extracted_dir)], check=True)
         candidates = list(extracted_dir.rglob("MiniNotes.app"))
         if not candidates:
             raise RuntimeError("The downloaded update does not contain MiniNotes.app.")
         new_bundle = candidates[0]
-
         pid = os.getpid()
-        target = str(app_bundle)
-        source = str(new_bundle)
-        cleanup = str(work_dir)
-
+        target, source, cleanup = str(app_bundle), str(new_bundle), str(work_dir)
         shell_command = (
             f"while kill -0 {pid} 2>/dev/null; do sleep 1; done; "
             f"/usr/bin/ditto {_shell_quote(source)} {_shell_quote(target)}.new && "
             f"/bin/rm -rf {_shell_quote(target)} && "
             f"/bin/mv {_shell_quote(target)}.new {_shell_quote(target)} && "
-            f"/usr/bin/open {_shell_quote(target)}; "
-            f"/bin/rm -rf {_shell_quote(cleanup)}"
+            f"/usr/bin/open {_shell_quote(target)}; /bin/rm -rf {_shell_quote(cleanup)}"
         )
-
-        # Run with administrator privileges only when the destination requires it.
         if os.access(str(app_bundle.parent), os.W_OK):
-            script = work_dir / "install-update.sh"
-            script.write_text("#!/bin/bash\n" + shell_command + "\n", encoding="utf-8")
-            script.chmod(0o700)
-            subprocess.Popen(["/bin/bash", str(script)], start_new_session=True)
+            script_path = work_dir / "install-update.sh"
+            script_path.write_text("#!/bin/bash\\n" + shell_command + "\\n", encoding="utf-8")
+            script_path.chmod(0o700)
+            subprocess.Popen(["/bin/bash", str(script_path)], start_new_session=True)
         else:
-            import subprocess as _subprocess
-            applescript_command = 'do shell script "' + shell_command.replace("\\", "\\\\").replace('"', '\\"') + '" with administrator privileges'
-            _subprocess.Popen(
-                ["/usr/bin/osascript", "-e", applescript_command],
-                start_new_session=True,
-            )
+            applescript_command = 'do shell script "' + shell_command.replace("\\\\", "\\\\\\\\").replace('"', '\\\"') + '" with administrator privileges'
+            subprocess.Popen(["/usr/bin/osascript", "-e", applescript_command], start_new_session=True)
         return
 
     raise RuntimeError("Automatic updates are not supported on this operating system.")
-
-
 def _shell_quote(value):
     """Quote a path for a POSIX shell command."""
     return "'" + str(value).replace("'", "'\\''") + "'"
