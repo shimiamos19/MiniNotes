@@ -140,15 +140,33 @@ def install_update(installer_path):
     system = platform.system()
 
     if system == "Windows":
+        work_dir = Path(installer_path).parent
+        script = work_dir / "install-update.cmd"
+        process_id = os.getpid()
+        installer = str(installer_path).replace('"', '""')
+
+        script_content = (
+            "@echo off\r\n"
+            ":wait_for_app\r\n"
+            f'tasklist /FI "PID eq {process_id}" | find "{process_id}" >nul\r\n'
+            "if not errorlevel 1 (\r\n"
+            "  timeout /t 1 /nobreak >nul\r\n"
+            "  goto wait_for_app\r\n"
+            ")\r\n"
+            f'start /wait "" "{installer}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART\r\n'
+            'for /f "tokens=2,*" %%A in (\'reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{B8D1F70D-3E4D-4C8A-9F4A-7C3A2D8E1F50}_is1" /v InstallLocation 2^>nul ^| find "InstallLocation"\') do set "INSTALL_DIR=%%B"\r\n'
+            'if not defined INSTALL_DIR set "INSTALL_DIR=%LOCALAPPDATA%\\Programs\\MiniNotes"\r\n'
+            'if exist "%INSTALL_DIR%\\MiniNotes.exe" start "" "%INSTALL_DIR%\\MiniNotes.exe"\r\n'
+            'del "%~f0"\r\n'
+        )
+        script.write_text(script_content, encoding="utf-8")
+        creation_flags = (
+            getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        )
         subprocess.Popen(
-            [
-                installer_path,
-                "/SILENT",
-                "/SUPPRESSMSGBOXES",
-                "/NORESTART",
-                "/CLOSEAPPLICATIONS",
-                "/RESTARTAPPLICATIONS",
-            ],
+            ["cmd.exe", "/c", str(script)],
+            creationflags=creation_flags,
             close_fds=True,
         )
         return
