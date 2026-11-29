@@ -142,7 +142,7 @@ def _validate_zip_paths(zip_path, destination):
                 raise ValueError("Unsafe path in update archive.")
 
 
-def install_update(installer_path):
+def install_update(installer_path, expected_version=None):
     """Launch the platform installer and report its actual result."""
     system = platform.system()
 
@@ -155,12 +155,13 @@ def install_update(installer_path):
         )
         script = """
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms
 $logDirectory = Join-Path $env:LOCALAPPDATA 'MiniNotes'
 $logPath = Join-Path $logDirectory 'update.log'
 $installer = '__INSTALLER_PATH__'
 $installKey = '__INSTALL_KEY__'
 $appProcessId = __APP_PROCESS_ID__
+$expectedVersion = '__EXPECTED_VERSION__'
+$scriptRevision = '1.5.7'
 
 function Write-UpdateLog {
     param([string]$Message)
@@ -170,7 +171,8 @@ function Write-UpdateLog {
 
 try {
     New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
-    Write-UpdateLog 'Update helper started.'
+    Write-UpdateLog "Update helper started. Script revision: $scriptRevision. Target version: $expectedVersion."
+    Add-Type -AssemblyName System.Windows.Forms
     Write-UpdateLog "Waiting for MiniNotes process ID $appProcessId to close."
 
     $waitDeadline = (Get-Date).AddMinutes(3)
@@ -219,6 +221,7 @@ try {
         script = script.replace("__APP_PROCESS_ID__", str(process_id))
         script = script.replace("__INSTALLER_PATH__", installer)
         script = script.replace("__INSTALL_KEY__", install_key)
+        script = script.replace("__EXPECTED_VERSION__", str(expected_version or "unknown").replace("'", "''"))
         script_path = Path(installer_path).with_name("install-update.ps1")
         script_path.write_text(script, encoding="utf-8-sig")
         creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
