@@ -2503,6 +2503,8 @@ class MiniNotes(QWidget):
 
     def fail_update_download(self, error):
         self.update_progress_box.close()
+        if self.shutting_down:
+            return
         QMessageBox.warning(
             self,
             tr("update_available_title"),
@@ -3659,6 +3661,8 @@ class MiniNotes(QWidget):
         if self.shutting_down:
             return
 
+        self.shutting_down = True
+
         # Stop background update work before Qt tears down its worker threads.
         check_worker = getattr(self, "update_check_worker", None)
         if check_worker is not None and check_worker.isRunning():
@@ -3669,7 +3673,6 @@ class MiniNotes(QWidget):
             download_worker.requestInterruption()
             download_worker.wait(31000)
 
-        self.shutting_down = True
         self.close_all_floating_windows()
         self.save_notes()
         self.tray.hide()
