@@ -23,7 +23,7 @@ from PySide6.QtGui import QIcon, QDesktopServices
 from updater import check_for_update, download_update, install_update
 
 
-APP_VERSION = "1.5.3"
+APP_VERSION = "1.5.4"
 RELEASE_DATE = "29/11/2026"
 
 
@@ -191,7 +191,7 @@ TEXT = {
         "update_install": "עדכן עכשיו",
         "update_later": "מאוחר יותר",
         "update_downloading": "מוריד את העדכון...",
-        "update_ready": "העדכון הורד. האפליקציה תיסגר ותתקין את העדכון. לאחר מכן ניתן לפתוח אותה מחדש.",
+        "update_ready": "העדכון הורד. MiniNotes תיסגר, והמתקין יציג אם ההתקנה הסתיימה בהצלחה.",
         "update_download_error": "הורדת העדכון נכשלה: {error}",
         "update_install_error": "התקנת העדכון נכשלה: {error}",
         "check_updates": "בדוק עדכונים",
@@ -300,7 +300,7 @@ TEXT = {
         "update_install": "Update now",
         "update_later": "Later",
         "update_downloading": "Downloading the update...",
-        "update_ready": "The update has been downloaded. MiniNotes will close so the update can be installed. You can reopen the app afterward.",
+        "update_ready": "The update has been downloaded. MiniNotes will close and the installer will report whether installation succeeded.",
         "update_download_error": "The update download failed: {error}",
         "update_install_error": "The update could not be installed: {error}",
         "check_updates": "Check for updates",
@@ -409,7 +409,7 @@ TEXT = {
         "update_install": "Обновить сейчас",
         "update_later": "Позже",
         "update_downloading": "Загрузка обновления...",
-        "update_ready": "Обновление загружено. MiniNotes закроется для установки. После этого приложение можно открыть снова.",
+        "update_ready": "Обновление загружено. MiniNotes закроется, а установщик сообщит об успешной или неудачной установке.",
         "update_download_error": "Не удалось загрузить обновление: {error}",
         "update_install_error": "Не удалось установить обновление: {error}",
         "check_updates": "Проверить обновления",
@@ -518,7 +518,7 @@ TEXT = {
         "update_install": "تحديث الآن",
         "update_later": "لاحقًا",
         "update_downloading": "جارٍ تنزيل التحديث...",
-        "update_ready": "تم تنزيل التحديث. سيُغلق MiniNotes لتثبيته. يمكنك فتح التطبيق مجددًا بعد ذلك.",
+        "update_ready": "تم تنزيل التحديث. سيُغلق MiniNotes وسيعرض برنامج التثبيت ما إذا كان التثبيت قد نجح.",
         "update_download_error": "فشل تنزيل التحديث: {error}",
         "update_install_error": "تعذر تثبيت التحديث: {error}",
         "check_updates": "التحقق من وجود تحديثات",
@@ -627,7 +627,7 @@ TEXT = {
         "update_install": "Actualizar ahora",
         "update_later": "Más tarde",
         "update_downloading": "Descargando la actualización...",
-        "update_ready": "La actualización se ha descargado. MiniNotes se cerrará para instalarla. Después podrás abrir la aplicación de nuevo.",
+        "update_ready": "La actualización se ha descargado. MiniNotes se cerrará y el instalador indicará si se completó correctamente.",
         "update_download_error": "No se pudo descargar la actualización: {error}",
         "update_install_error": "No se pudo instalar la actualización: {error}",
         "check_updates": "Buscar actualizaciones",
@@ -2639,11 +2639,6 @@ class MiniNotes(QWidget):
         self.update_progress_box.close()
 
         try:
-            QMessageBox.information(
-                self,
-                tr("update_available_title"),
-                tr("update_ready")
-            )
             install_update(installer_path)
             self.exit_application()
 
