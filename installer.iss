@@ -60,8 +60,9 @@ begin
   LanguagePage.Add('Español');
 
   SystemLanguage := ActiveLanguage;
-  LanguagePage.SetCaption(CustomMessage('AppLangTitle'));
-  LanguagePage.SetDescription(CustomMessage('AppLangDescription'));
+  LanguagePage.Caption := CustomMessage('AppLangTitle');
+  LanguagePage.Description := CustomMessage('AppLangDescription');
+  LanguagePage.SubCaptionLabel.Caption := CustomMessage('AppLangSubCaption');
   LanguagePage.SelectedValueIndex := 1;
   if SystemLanguage = 'he' then
     LanguagePage.SelectedValueIndex := 0
