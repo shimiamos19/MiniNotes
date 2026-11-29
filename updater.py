@@ -93,7 +93,7 @@ def check_for_update(current_version):
     }
 
 
-def download_update(update_info):
+def download_update(update_info, should_cancel=None):
     """Download the selected official release asset to a private temp folder."""
     suffix = ".exe" if update_info["name"].lower().endswith(".exe") else ".zip"
     folder = tempfile.mkdtemp(prefix="mininotes-update-")
@@ -114,6 +114,8 @@ def download_update(update_info):
         total = 0
         with open(destination, "wb") as output:
             while True:
+                if should_cancel and should_cancel():
+                    raise InterruptedError("Update download was cancelled.")
                 chunk = response.read(1024 * 1024)
                 if not chunk:
                     break
