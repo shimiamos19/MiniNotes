@@ -163,7 +163,7 @@ $installKey = '__INSTALL_KEY__'
 $readyPath = '__READY_PATH__'
 $appProcessId = __APP_PROCESS_ID__
 $expectedVersion = '__EXPECTED_VERSION__'
-$scriptRevision = '1.5.8'
+$scriptRevision = '1.5.9'
 
 function Write-UpdateLog {
     param([string]$Message)
