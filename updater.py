@@ -163,12 +163,18 @@ $installKey = '__INSTALL_KEY__'
 $readyPath = '__READY_PATH__'
 $appProcessId = __APP_PROCESS_ID__
 $expectedVersion = '__EXPECTED_VERSION__'
-$scriptRevision = '1.5.9'
+$scriptRevision = '1.6.1-diagnostics'
 
 function Write-UpdateLog {
     param([string]$Message)
     $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-    Add-Content -LiteralPath $logPath -Value "[$timestamp] $Message" -Encoding UTF8
+    $line = "[$timestamp] $Message"
+    try {
+        Add-Content -LiteralPath $logPath -Value $line -Encoding UTF8 -ErrorAction Stop
+    } catch {
+        $fallback = Join-Path $env:TEMP 'MiniNotes-update-helper.log'
+        Add-Content -LiteralPath $fallback -Value $line -Encoding UTF8
+    }
 }
 
 try {
@@ -261,18 +267,19 @@ try {
 } catch {
     $errorText = $_.Exception.Message
     try {
-        if (Test-Path -LiteralPath $logDirectory) {
-            Write-UpdateLog "UPDATE FAILED: $errorText"
-        }
+        Write-UpdateLog "UPDATE FAILED: $errorText"
+        Write-UpdateLog "PowerShell error details: $($_ | Out-String)"
     } catch {}
     $message = 'MiniNotes could not be updated.' + [Environment]::NewLine + $errorText + [Environment]::NewLine + [Environment]::NewLine + 'Log: ' + $logPath
     try {
         [System.Windows.Forms.MessageBox]::Show($message, 'MiniNotes update', 'OK', 'Error') | Out-Null
     } catch {}
+    exit 1
 } finally {
     Remove-Item -LiteralPath $readyPath -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
 }
+exit 0
 """
         target_version = str(expected_version or "").strip()
         if not re.fullmatch(r"\d+\.\d+\.\d+", target_version):
@@ -293,20 +300,38 @@ try {
             getattr(subprocess, "DETACHED_PROCESS", 0)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
         )
-        update_process = subprocess.Popen(
-            [
-                str(powershell_path),
-                "-NoProfile",
-                "-WindowStyle",
-                "Hidden",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                str(script_path),
-            ],
-            creationflags=creation_flags,
-            close_fds=True,
+        # Capture PowerShell startup/parser errors even if the script never
+        # reaches its own logging code.
+        local_log_dir = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "MiniNotes"
+        local_log_dir.mkdir(parents=True, exist_ok=True)
+        diagnostic_log = local_log_dir / "update.log"
+        fallback_log = Path(tempfile.gettempdir()) / "MiniNotes-update-helper.log"
+        startup_message = (
+            f"\\n[{__import__('datetime').datetime.now():%Y-%m-%d %H:%M:%S}] "
+            f"Launching PowerShell helper for version {target_version}.\\n"
+            f"Script: {script_path}\\nPowerShell: {powershell_path}\\n"
         )
+        for log_path in (diagnostic_log, fallback_log):
+            with log_path.open("a", encoding="utf-8") as log_file:
+                log_file.write(startup_message)
+
+        with fallback_log.open("a", encoding="utf-8") as helper_output:
+            update_process = subprocess.Popen(
+                [
+                    str(powershell_path),
+                    "-NoProfile",
+                    "-WindowStyle",
+                    "Hidden",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                    str(script_path),
+                ],
+                creationflags=creation_flags,
+                close_fds=True,
+                stdout=helper_output,
+                stderr=subprocess.STDOUT,
+            )
 
         # Wait for the helper to initialize its logging and load the required
         # Windows components before allowing the application to close.
@@ -330,8 +355,14 @@ try {
             except Exception:
                 pass
             raise RuntimeError("The update helper did not finish its startup check within 10 seconds.")
+        diagnostic_tail = ""
+        try:
+            diagnostic_tail = fallback_log.read_text(encoding="utf-8", errors="replace")[-3000:]
+        except OSError:
+            pass
         raise RuntimeError(
-            f"Update helper exited before confirming startup (exit code {exit_code})."
+            f"Update helper exited before confirming startup (exit code {exit_code}). "
+            f"Diagnostic log: {fallback_log}. Details: {diagnostic_tail[-1200:]}"
         )
 
     if system == "Darwin":
