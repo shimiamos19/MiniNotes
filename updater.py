@@ -290,7 +290,7 @@ try {
                 f"Update helper exited immediately with code {update_process.returncode}."
             )
 
-        return
+        return True
 
     if system == "Darwin":
         if not getattr(sys, "frozen", False):
@@ -325,7 +325,7 @@ try {
         else:
             applescript_command = 'do shell script "' + shell_command.replace("\\", "\\\\").replace('"', '\\"') + '" with administrator privileges'
             subprocess.Popen(["/usr/bin/osascript", "-e", applescript_command], start_new_session=True)
-        return
+        return True
 
     raise RuntimeError("Automatic updates are not supported on this operating system.")
 def _shell_quote(value):
