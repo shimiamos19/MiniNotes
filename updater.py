@@ -275,7 +275,7 @@ try {
 }
 """
         target_version = str(expected_version or "").strip()
-        if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", target_version):
+        if not re.fullmatch(r"\d+\.\d+\.\d+", target_version):
             raise ValueError("A valid target version is required to install this update.")
         ready_path = str(Path(installer_path).with_name("update-helper.ready")).replace("'", "''")
         script = script.replace("__APP_PROCESS_ID__", str(process_id))
