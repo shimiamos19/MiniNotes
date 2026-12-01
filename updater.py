@@ -154,7 +154,7 @@ def install_update(installer_path, expected_version=None):
             "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
             "{B8D1F70D-3E4D-4C8A-9F4A-7C3A2D8E1F50}_is1"
         )
-        script = """
+        script = r"""
 $ErrorActionPreference = 'Stop'
 $logDirectory = Join-Path $env:LOCALAPPDATA 'MiniNotes'
 $logPath = Join-Path $logDirectory 'update.log'
@@ -276,7 +276,7 @@ try {
     } catch {}
     exit 1
 } finally {
-    Remove-Item -LiteralPath $readyPath -Force -ErrorAction SilentlyContinue
+    # The Python parent removes the ready marker after acknowledging startup.
     Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
 }
 exit 0
@@ -307,9 +307,9 @@ exit 0
         diagnostic_log = local_log_dir / "update.log"
         fallback_log = Path(tempfile.gettempdir()) / "MiniNotes-update-helper.log"
         startup_message = (
-            f"\\n[{__import__('datetime').datetime.now():%Y-%m-%d %H:%M:%S}] "
-            f"Launching PowerShell helper for version {target_version}.\\n"
-            f"Script: {script_path}\\nPowerShell: {powershell_path}\\n"
+            f"\n[{__import__('datetime').datetime.now():%Y-%m-%d %H:%M:%S}] "
+            f"Launching PowerShell helper for version {target_version}.\n"
+            f"Script: {script_path}\nPowerShell: {powershell_path}\n"
         )
         for log_path in (diagnostic_log, fallback_log):
             with log_path.open("a", encoding="utf-8") as log_file:
@@ -340,9 +340,13 @@ exit 0
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             if ready_file.is_file():
-                if update_process.poll() is None:
-                    return True
-                break
+                # A ready marker confirms startup even if the helper has already
+                # completed its work. Do not require the process to remain alive.
+                try:
+                    ready_file.unlink()
+                except OSError:
+                    pass
+                return True
             if update_process.poll() is not None:
                 break
             time.sleep(0.1)
