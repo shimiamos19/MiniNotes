@@ -34,67 +34,98 @@
     .update-steps{margin:0;padding-right:22px}.update-steps li{padding:4px 0}.update-note{margin-top:17px;padding:13px 15px;border-radius:12px;background:#edf4ff;color:#24477f;font-size:14px}
     .download{background:#172b4d;color:white;border-radius:26px;padding:42px;text-align:center}.download h2{font-size:32px;margin:0 0 8px}.download>p{color:#c6d2e5;margin:0 0 25px}.platforms{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.platforms{align-items:center;gap:22px}.platforms .btn{position:relative;isolation:isolate;flex-direction:column;gap:5px;min-width:190px;min-height:132px;padding:20px 18px 16px;background:#fff2a8;color:#26334a;border:1px solid #e8d77c;border-radius:4px 4px 15px 4px;box-shadow:0 9px 18px #071a3326;font-size:16px;transform:rotate(-2deg);overflow:hidden}.platforms .btn:nth-child(2){background:#d9f3df;border-color:#b5dfbf;transform:rotate(1.5deg)}.platforms .btn:nth-child(3){background:#dceaff;border-color:#b9d1f4;transform:rotate(-1deg)}.platforms .btn:before{content:"";position:absolute;top:0;left:0;width:25px;height:25px;background:#ffffff80;clip-path:polygon(0 0,100% 0,0 100%);z-index:-1}.platforms .btn:hover{filter:brightness(.98);transform:translateY(-5px) rotate(0deg);box-shadow:0 14px 22px #071a3330}.download-icon{font-size:30px;line-height:1.2}.download-hint{font-size:11px;font-weight:400;opacity:.72}.version{font-size:12px;color:#c6d2e5;margin-top:22px}
     footer{padding:30px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{text-decoration:none}
+
+    .language-picker{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:11px;color:var(--muted)}.language-picker select{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;outline:none}.language-icon{font-size:16px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0;gap:30px}.visual{min-height:260px}.features{grid-template-columns:1fr}.download{padding:32px 20px}section{padding:48px 0}.update-help{padding:23px 20px}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
+      <label class="language-picker"><span class="language-icon" aria-hidden="true">🌐</span><span class="sr-only" data-i18n="languageLabel">שפת האתר</span><select id="languageSelect" aria-label="שפת האתר"><option value="he">עברית</option><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="ru">Русский</option></select></label>
       <a class="brand" href="#" aria-label="MiniNotes - דף הבית"><img src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="לוגו MiniNotes"><span>MiniNotes</span></a>
-      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#update-help">איך מעדכנים?</a><a href="#download">הורדה</a></nav>
+      <nav aria-label="ניווט ראשי" data-i18n-aria="navLabel"><a href="#features" data-i18n="navFeatures">מה אפשר לעשות?</a><a href="#update-help" data-i18n="navUpdate">איך מעדכנים?</a><a href="#download" data-i18n="navDownload">הורדה</a></nav>
     </header>
     <main>
       <div class="hero">
         <div>
-          <div class="eyebrow"><span>✦</span> פשוט. נקי. נוח.</div>
-          <h1>הפתקים שלך,<br><span>בדרך הפשוטה.</span></h1>
-          <p class="lead">MiniNotes היא אפליקציית פתקים למחשב שעוזרת לשמור רעיונות, משימות ותזכורות קטנות - בלי להסתבך.</p>
+          <div class="eyebrow"><span>✦</span> <span data-i18n="eyebrow">פשוט. נקי. נוח.</span></div>
+          <h1 data-i18n-html="heroTitle">הפתקים שלך,<br><span>בדרך הפשוטה.</span></h1>
+          <p class="lead" data-i18n="lead">MiniNotes היא אפליקציית פתקים למחשב שעוזרת לשמור רעיונות, משימות ותזכורות קטנות - בלי להסתבך.</p>
           <div class="actions">
-            <a class="btn primary" href="#download">הורדת MiniNotes <span aria-hidden="true">↓</span></a>
+            <a class="btn primary" href="#download"><span data-i18n="heroButton">הורדת MiniNotes</span> <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="fine">זמינה ל-Windows ול-macOS · הורדה ללא תשלום</p>
+          <p class="fine" data-i18n="fine">זמינה ל-Windows ול-macOS · הורדה ללא תשלום</p>
         </div>
         <div class="visual"><img class="logo" src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="הלוגו של MiniNotes"></div>
       </div>
       <section id="features">
-        <div class="section-head"><h2>כל מה שצריך. בלי עומס.</h2><p>מקום פשוט ונוח לרכז בו את הדברים שחשוב לזכור.</p></div>
+        <div class="section-head"><h2 data-i18n="featuresTitle">כל מה שצריך. בלי עומס.</h2><p data-i18n="featuresLead">מקום פשוט ונוח לרכז בו את הדברים שחשוב לזכור.</p></div>
         <div class="features">
-          <article class="feature"><div class="icon">📝</div><h3>פתקים מסודרים</h3><p>שמרו רעיונות, מחשבות ומידע חשוב במקום אחד ונוח לגישה.</p></article>
-          <article class="feature"><div class="icon">🎨</div><h3>צבעים לבחירה</h3><p>השתמשו בצבעים שונים כדי להבדיל בין פתקים ולמצוא אותם בקלות.</p></article>
-          <article class="feature"><div class="icon">⏰</div><h3>תאריך ושעה</h3><p>הוסיפו מועד לפתק כדי לזכור משימות ודברים שצריך לטפל בהם.</p></article>
-          <article class="feature"><div class="icon">🌍</div><h3>שפות שונות</h3><p>בחרו את שפת הממשק בהתאם להעדפה שלכם.</p></article>
-          <article class="feature"><div class="icon">💻</div><h3>למחשב שלכם</h3><p>אפליקציה שולחנית ייעודית ל-Windows ול-macOS.</p></article>
-          <article class="feature"><div class="icon">🔄</div><h3>בדיקת עדכונים</h3><p>בדקו מתוך האפליקציה אם זמינה גרסה חדשה והורידו אותה באופן ידני.</p></article>
+          <article class="feature"><div class="icon">📝</div><h3 data-i18n="f1t">פתקים מסודרים</h3><p data-i18n="f1p">שמרו רעיונות, מחשבות ומידע חשוב במקום אחד ונוח לגישה.</p></article>
+          <article class="feature"><div class="icon">🎨</div><h3 data-i18n="f2t">צבעים לבחירה</h3><p data-i18n="f2p">השתמשו בצבעים שונים כדי להבדיל בין פתקים ולמצוא אותם בקלות.</p></article>
+          <article class="feature"><div class="icon">⏰</div><h3 data-i18n="f3t">תאריך ושעה</h3><p data-i18n="f3p">הוסיפו מועד לפתק כדי לזכור משימות ודברים שצריך לטפל בהם.</p></article>
+          <article class="feature"><div class="icon">🌍</div><h3 data-i18n="f4t">שפות שונות</h3><p data-i18n="f4p">בחרו את שפת הממשק בהתאם להעדפה שלכם.</p></article>
+          <article class="feature"><div class="icon">💻</div><h3 data-i18n="f5t">למחשב שלכם</h3><p data-i18n="f5p">אפליקציה שולחנית ייעודית ל-Windows ול-macOS.</p></article>
+          <article class="feature"><div class="icon">🔄</div><h3 data-i18n="f6t">בדיקת עדכונים</h3><p data-i18n="f6p">בדקו מתוך האפליקציה אם זמינה גרסה חדשה והורידו אותה באופן ידני.</p></article>
         </div>
       </section>
       <section id="update-help">
         <div class="update-help">
-          <h2>איך מעדכנים את MiniNotes ב-Windows?</h2>
-          <p>לפני התקנת עדכון, חשוב לסגור את האפליקציה לחלוטין. סגירת חלון הפתקים בלבד עלולה להשאיר את MiniNotes פועלת ברקע.</p>
-          <ol class="update-steps">
+          <h2 data-i18n="updateTitle">איך מעדכנים את MiniNotes ב-Windows?</h2>
+          <p data-i18n="updateLead">לפני התקנת עדכון, חשוב לסגור את האפליקציה לחלוטין. סגירת חלון הפתקים בלבד עלולה להשאיר את MiniNotes פועלת ברקע.</p>
+          <ol class="update-steps" data-i18n-html="updateSteps">
             <li>ליד השעון בשורת המשימות, לחצו על החץ הקטן (^) שמציג את הסמלים המוסתרים.</li>
             <li>אתרו את הסמל של MiniNotes באזור שנפתח.</li>
             <li>לחצו עליו עם הכפתור הימני של העכבר ובחרו באפשרות יציאה (Exit או Quit, בהתאם לשפה שמוצגת).</li>
             <li>לאחר שהאפליקציה נסגרה לחלוטין, הפעילו את קובץ ההתקנה של הגרסה החדשה שהורדתם.</li>
           </ol>
-          <div class="update-note">חשוב: יש לסגור את MiniNotes דרך הסמל ליד השעון ולא רק ללחוץ על X בחלון, כדי שלא יישארו תהליכים של האפליקציה פועלים ברקע בזמן העדכון.</div>
+          <div class="update-note" data-i18n="updateNote">חשוב: יש לסגור את MiniNotes דרך הסמל ליד השעון ולא רק ללחוץ על X בחלון, כדי שלא יישארו תהליכים של האפליקציה פועלים ברקע בזמן העדכון.</div>
         </div>
       </section>
       <section id="download">
         <div class="download">
-          <h2>מתחילים עם MiniNotes</h2>
-          <p>בחרו את הגרסה המתאימה למחשב שלכם והורידו בחינם.</p>
+          <h2 data-i18n="downloadTitle">מתחילים עם MiniNotes</h2>
+          <p data-i18n="downloadLead">בחרו את הגרסה המתאימה למחשב שלכם והורידו בחינם.</p>
           <div class="platforms">
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-Setup.exe"><span class="download-icon">🪟</span><span>Windows</span><span class="download-hint">הורדה למחשב</span></a>
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Apple-Silicon.zip"><span class="download-icon">🍎</span><span>macOS - Apple Silicon</span><span class="download-hint">למחשבי Mac עם שבב Apple</span></a>
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Intel.zip"><span class="download-icon">💻</span><span>macOS - Intel</span><span class="download-hint">למחשבי Mac עם מעבד Intel</span></a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-Setup.exe"><span class="download-icon">🪟</span><span>Windows</span><span class="download-hint" data-i18n="downloadPc">הורדה למחשב</span></a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Apple-Silicon.zip"><span class="download-icon">🍎</span><span>macOS - Apple Silicon</span><span class="download-hint" data-i18n="appleHint">למחשבי Mac עם שבב Apple</span></a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Intel.zip"><span class="download-icon">💻</span><span>macOS - Intel</span><span class="download-hint" data-i18n="intelHint">למחשבי Mac עם מעבד Intel</span></a>
           </div>
-          <div class="version">גרסה 1.6.4</div>
+          <div class="version" data-i18n="version">גרסה 1.6.4</div>
         </div>
       </section>
     </main>
-    <footer><span>© <span id="year"></span> MiniNotes. כל הזכויות שמורות.</span><span>נבנה כדי לשמור על הפשטות.</span></footer>
+    <footer><span data-i18n-html="copyright">© <span id="year"></span> MiniNotes. כל הזכויות שמורות.</span><span data-i18n="footerTag">נבנה כדי לשמור על הפשטות.</span></footer>
   </div>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+
+  <script>
+    const translations = {
+      he:{languageLabel:"שפת האתר",navLabel:"ניווט ראשי",navFeatures:"מה אפשר לעשות?",navUpdate:"איך מעדכנים?",navDownload:"הורדה",eyebrow:"פשוט. נקי. נוח.",heroTitle:'הפתקים שלך,<br><span>בדרך הפשוטה.</span>',lead:"MiniNotes היא אפליקציית פתקים למחשב שעוזרת לשמור רעיונות, משימות ותזכורות קטנות - בלי להסתבך.",heroButton:"הורדת MiniNotes",fine:"זמינה ל-Windows ול-macOS · הורדה ללא תשלום",featuresTitle:"כל מה שצריך. בלי עומס.",featuresLead:"מקום פשוט ונוח לרכז בו את הדברים שחשוב לזכור.",f1t:"פתקים מסודרים",f1p:"שמרו רעיונות, מחשבות ומידע חשוב במקום אחד ונוח לגישה.",f2t:"צבעים לבחירה",f2p:"השתמשו בצבעים שונים כדי להבדיל בין פתקים ולמצוא אותם בקלות.",f3t:"תאריך ושעה",f3p:"הוסיפו מועד לפתק כדי לזכור משימות ודברים שצריך לטפל בהם.",f4t:"שפות שונות",f4p:"בחרו את שפת הממשק בהתאם להעדפה שלכם.",f5t:"למחשב שלכם",f5p:"אפליקציה שולחנית ייעודית ל-Windows ול-macOS.",f6t:"בדיקת עדכונים",f6p:"בדקו מתוך האפליקציה אם זמינה גרסה חדשה והורידו אותה באופן ידני.",updateTitle:"איך מעדכנים את MiniNotes ב-Windows?",updateLead:"לפני התקנת עדכון, חשוב לסגור את האפליקציה לחלוטין. סגירת חלון הפתקים בלבד עלולה להשאיר את MiniNotes פועלת ברקע.",updateSteps:"<li>ליד השעון בשורת המשימות, לחצו על החץ הקטן (^) שמציג את הסמלים המוסתרים.</li><li>אתרו את הסמל של MiniNotes באזור שנפתח.</li><li>לחצו עליו עם הכפתור הימני של העכבר ובחרו באפשרות יציאה (Exit או Quit, בהתאם לשפה שמוצגת).</li><li>לאחר שהאפליקציה נסגרה לחלוטין, הפעילו את קובץ ההתקנה של הגרסה החדשה שהורדתם.</li>",updateNote:"חשוב: יש לסגור את MiniNotes דרך הסמל ליד השעון ולא רק ללחוץ על X בחלון, כדי שלא יישארו תהליכים של האפליקציה פועלים ברקע בזמן העדכון.",downloadTitle:"מתחילים עם MiniNotes",downloadLead:"בחרו את הגרסה המתאימה למחשב שלכם והורידו בחינם.",downloadPc:"הורדה למחשב",appleHint:"למחשבי Mac עם שבב Apple",intelHint:"למחשבי Mac עם מעבד Intel",version:"גרסה 1.6.4",copyright:"© <span id='year'></span> MiniNotes. כל הזכויות שמורות.",footerTag:"נבנה כדי לשמור על הפשטות.",pageTitle:"MiniNotes - הפתקים שלך, בדרך הפשוטה",description:"MiniNotes - פתקים דיגיטליים פשוטים, צבעוניים ונוחים לשימוש במחשב. הורדה בחינם ל-Windows ול-macOS."},
+      en:{languageLabel:"Website language",navLabel:"Main navigation",navFeatures:"Features",navUpdate:"How to update",navDownload:"Download",eyebrow:"Simple. Clean. Convenient.",heroTitle:'Your notes,<br><span>the simple way.</span>',lead:"MiniNotes is a desktop notes app that helps you keep ideas, tasks, and little reminders - without the clutter.",heroButton:"Download MiniNotes",fine:"Available for Windows and macOS · Free download",featuresTitle:"Everything you need. Nothing you don't.",featuresLead:"A simple, convenient place for everything worth remembering.",f1t:"Organized notes",f1p:"Keep ideas, thoughts, and important information in one easy-to-access place.",f2t:"Choose your colors",f2p:"Use different colors to organize notes and find them easily.",f3t:"Date and time",f3p:"Add a date and time to a note to keep track of tasks and reminders.",f4t:"Multiple languages",f4p:"Choose the interface language that works for you.",f5t:"Made for desktop",f5p:"A dedicated desktop app for Windows and macOS.",f6t:"Update checks",f6p:"Check for a new version in the app and download it manually.",updateTitle:"How to update MiniNotes on Windows",updateLead:"Before installing an update, close the app completely. Closing the notes window alone may leave MiniNotes running in the background.",updateSteps:"<li>Next to the clock on the taskbar, click the small arrow (^) to show hidden icons.</li><li>Find the MiniNotes icon in the panel that opens.</li><li>Right-click it and choose Exit or Quit.</li><li>Once the app has fully closed, run the installer for the new version you downloaded.</li>",updateNote:"Important: close MiniNotes using the tray icon next to the clock, not just the X on the window. This prevents background processes from interfering with the update.",downloadTitle:"Get started with MiniNotes",downloadLead:"Choose the version for your computer and download it for free.",downloadPc:"Download for PC",appleHint:"For Macs with an Apple chip",intelHint:"For Macs with an Intel processor",version:"Version 1.6.4",copyright:"© <span id='year'></span> MiniNotes. All rights reserved.",footerTag:"Made to keep things simple.",pageTitle:"MiniNotes - Your notes, the simple way",description:"MiniNotes - simple, colorful desktop notes. Free download for Windows and macOS."},
+      ar:{languageLabel:"لغة الموقع",navLabel:"القائمة الرئيسية",navFeatures:"المميزات",navUpdate:"كيفية التحديث",navDownload:"تنزيل",eyebrow:"بسيط. أنيق. مريح.",heroTitle:'ملاحظاتك،<br><span>بالطريقة الأبسط.</span>',lead:"MiniNotes هو تطبيق ملاحظات للكمبيوتر يساعدك على حفظ الأفكار والمهام والتذكيرات الصغيرة بسهولة.",heroButton:"تنزيل MiniNotes",fine:"متوفر لنظامي Windows وmacOS · تنزيل مجاني",featuresTitle:"كل ما تحتاجه، دون تعقيد.",featuresLead:"مكان بسيط ومريح لتنظيم كل ما تريد تذكره.",f1t:"ملاحظات منظمة",f1p:"احتفظ بأفكارك ومعلوماتك المهمة في مكان واحد يسهل الوصول إليه.",f2t:"ألوان متنوعة",f2p:"استخدم ألوانًا مختلفة لتنظيم الملاحظات والعثور عليها بسهولة.",f3t:"التاريخ والوقت",f3p:"أضف موعدًا إلى الملاحظة لتتذكر المهام والأمور المهمة.",f4t:"لغات متعددة",f4p:"اختر لغة الواجهة التي تفضلها.",f5t:"للكمبيوتر",f5p:"تطبيق مخصص لأجهزة Windows وmacOS.",f6t:"التحقق من التحديثات",f6p:"تحقق من توفر إصدار جديد داخل التطبيق وقم بتنزيله يدويًا.",updateTitle:"كيفية تحديث MiniNotes على Windows",updateLead:"قبل تثبيت التحديث، أغلق التطبيق تمامًا. قد يؤدي إغلاق نافذة الملاحظات فقط إلى استمرار تشغيل MiniNotes في الخلفية.",updateSteps:"<li>بجانب الساعة في شريط المهام، اضغط على السهم الصغير (^) لإظهار الأيقونات المخفية.</li><li>ابحث عن أيقونة MiniNotes في القائمة التي تظهر.</li><li>اضغط عليها بزر الفأرة الأيمن واختر Exit أو Quit.</li><li>بعد إغلاق التطبيق تمامًا، شغّل ملف تثبيت الإصدار الجديد الذي نزّلته.</li>",updateNote:"مهم: أغلق MiniNotes من الأيقونة بجانب الساعة، وليس بمجرد الضغط على X في النافذة، لمنع بقاء عمليات التطبيق في الخلفية أثناء التحديث.",downloadTitle:"ابدأ باستخدام MiniNotes",downloadLead:"اختر الإصدار المناسب لجهازك ونزّله مجانًا.",downloadPc:"تنزيل للكمبيوتر",appleHint:"لأجهزة Mac المزودة بشريحة Apple",intelHint:"لأجهزة Mac المزودة بمعالج Intel",version:"الإصدار 1.6.4",copyright:"© <span id='year'></span> MiniNotes. جميع الحقوق محفوظة.",footerTag:"صُمم للحفاظ على البساطة.",pageTitle:"MiniNotes - ملاحظاتك بالطريقة الأبسط",description:"MiniNotes - تطبيق ملاحظات بسيط وملون للكمبيوتر. تنزيل مجاني لنظامي Windows وmacOS."},
+      es:{languageLabel:"Idioma del sitio",navLabel:"Navegación principal",navFeatures:"Funciones",navUpdate:"Cómo actualizar",navDownload:"Descargar",eyebrow:"Simple. Limpio. Práctico.",heroTitle:'Tus notas,<br><span>de la forma más sencilla.</span>',lead:"MiniNotes es una aplicación de notas para escritorio que te ayuda a guardar ideas, tareas y pequeños recordatorios sin complicaciones.",heroButton:"Descargar MiniNotes",fine:"Disponible para Windows y macOS · Descarga gratuita",featuresTitle:"Todo lo que necesitas. Sin complicaciones.",featuresLead:"Un lugar sencillo y cómodo para guardar lo que quieres recordar.",f1t:"Notas organizadas",f1p:"Guarda ideas, pensamientos e información importante en un solo lugar.",f2t:"Elige tus colores",f2p:"Usa distintos colores para organizar tus notas y encontrarlas fácilmente.",f3t:"Fecha y hora",f3p:"Añade una fecha y hora a tus notas para recordar tareas y pendientes.",f4t:"Varios idiomas",f4p:"Elige el idioma de la interfaz que prefieras.",f5t:"Para tu ordenador",f5p:"Una aplicación de escritorio para Windows y macOS.",f6t:"Buscar actualizaciones",f6p:"Comprueba si hay una nueva versión desde la aplicación y descárgala manualmente.",updateTitle:"Cómo actualizar MiniNotes en Windows",updateLead:"Antes de instalar una actualización, cierra la aplicación por completo. Cerrar solo la ventana de notas puede dejar MiniNotes ejecutándose en segundo plano.",updateSteps:"<liJunto al reloj de la barra de tareas, haz clic en la flecha pequeña (^) para mostrar los iconos ocultos.</li><li>Busca el icono de MiniNotes en el panel que aparece.</li><li>Haz clic con el botón derecho y selecciona Exit o Quit.</li><li>Cuando la aplicación se haya cerrado por completo, ejecuta el instalador de la nueva versión descargada.</li>".replace("<liJunto","<li>Junto"),updateNote:"Importante: cierra MiniNotes desde el icono junto al reloj, no solo con la X de la ventana. Así evitarás que queden procesos en segundo plano durante la actualización.",downloadTitle:"Empieza a usar MiniNotes",downloadLead:"Elige la versión adecuada para tu ordenador y descárgala gratis.",downloadPc:"Descargar para PC",appleHint:"Para Mac con chip Apple",intelHint:"Para Mac con procesador Intel",version:"Versión 1.6.4",copyright:"© <span id='year'></span> MiniNotes. Todos los derechos reservados.",footerTag:"Creado para mantener la sencillez.",pageTitle:"MiniNotes - Tus notas, de la forma más sencilla",description:"MiniNotes - notas digitales sencillas y coloridas para escritorio. Descarga gratuita para Windows y macOS."},
+      ru:{languageLabel:"Язык сайта",navLabel:"Главная навигация",navFeatures:"Возможности",navUpdate:"Как обновить",navDownload:"Скачать",eyebrow:"Просто. Чисто. Удобно.",heroTitle:'Ваши заметки,<br><span>простым способом.</span>',lead:"MiniNotes - приложение для заметок на компьютере, которое помогает сохранять идеи, задачи и напоминания без лишних сложностей.",heroButton:"Скачать MiniNotes",fine:"Для Windows и macOS · Бесплатная загрузка",featuresTitle:"Всё необходимое. Ничего лишнего.",featuresLead:"Простое и удобное место для всего, что важно не забыть.",f1t:"Упорядоченные заметки",f1p:"Храните идеи, мысли и важную информацию в одном удобном месте.",f2t:"Выбор цветов",f2p:"Используйте разные цвета, чтобы упорядочить заметки и легко находить их.",f3t:"Дата и время",f3p:"Добавляйте дату и время, чтобы помнить о задачах и делах.",f4t:"Несколько языков",f4p:"Выберите удобный язык интерфейса.",f5t:"Для компьютера",f5p:"Настольное приложение для Windows и macOS.",f6t:"Проверка обновлений",f6p:"Проверяйте наличие новой версии в приложении и скачивайте её вручную.",updateTitle:"Как обновить MiniNotes в Windows",updateLead:"Перед установкой обновления полностью закройте приложение. Если закрыть только окно заметок, MiniNotes может продолжить работу в фоновом режиме.",updateSteps:"<li>Рядом с часами на панели задач нажмите маленькую стрелку (^), чтобы показать скрытые значки.</li><li>Найдите значок MiniNotes в открывшейся области.</li><li>Нажмите на него правой кнопкой мыши и выберите Exit или Quit.</li><li>После полного закрытия приложения запустите установщик новой версии.</li>",updateNote:"Важно: закрывайте MiniNotes через значок рядом с часами, а не только кнопкой X в окне. Это предотвратит работу фоновых процессов во время обновления.",downloadTitle:"Начните пользоваться MiniNotes",downloadLead:"Выберите версию для своего компьютера и скачайте бесплатно.",downloadPc:"Скачать для ПК",appleHint:"Для Mac с чипом Apple",intelHint:"Для Mac с процессором Intel",version:"Версия 1.6.4",copyright:"© <span id='year'></span> MiniNotes. Все права защищены.",footerTag:"Создано для простоты.",pageTitle:"MiniNotes - Ваши заметки простым способом",description:"MiniNotes - простые и красочные заметки для компьютера. Бесплатная загрузка для Windows и macOS."}
+    };
+    function setLanguage(lang){
+      const t=translations[lang]||translations.he;
+      document.documentElement.lang=lang;
+      document.documentElement.dir=lang==="he"||lang==="ar"?"rtl":"ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key]!==undefined)el.textContent=t[key];});
+      document.querySelectorAll("[data-i18n-html]").forEach(el=>{const key=el.dataset.i18nHtml;if(t[key]!==undefined)el.innerHTML=t[key];});
+      document.querySelectorAll("[data-i18n-aria]").forEach(el=>{const key=el.dataset.i18nAria;if(t[key]!==undefined)el.setAttribute("aria-label",t[key]);});
+      document.title=t.pageTitle;
+      document.querySelector('meta[name="description"]').content=t.description;
+      document.querySelector('meta[property="og:title"]').content=t.pageTitle;
+      document.querySelector('meta[property="og:description"]').content=t.description;
+      document.getElementById("languageSelect").value=lang;
+      try{localStorage.setItem("mininotes-site-language",lang);}catch(e){}
+    }
+    const languageSelect=document.getElementById("languageSelect");
+    languageSelect.addEventListener("change",()=>setLanguage(languageSelect.value));
+    let savedLanguage="he";try{savedLanguage=localStorage.getItem("mininotes-site-language")||"he";}catch(e){}
+    setLanguage(translations[savedLanguage]?savedLanguage:"he");
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
