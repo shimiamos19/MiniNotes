@@ -29,16 +29,19 @@
     .logo{width:min(100%,300px);height:auto;position:relative;z-index:1;filter:drop-shadow(0 18px 25px #355a8a20)}
     section{padding:65px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 34px}.section-head h2{font-size:32px;line-height:1.2;margin:0 0 10px}.section-head p{margin:0;color:var(--muted)}
     .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{background:white;border:1px solid var(--line);border-radius:18px;padding:23px}.feature .icon{width:42px;height:42px;border-radius:13px;background:#edf4ff;display:grid;place-items:center;font-size:21px;margin-bottom:14px}.feature h3{font-size:17px;margin:0 0 6px}.feature p{font-size:14px;color:var(--muted);margin:0}
+    .update-help{max-width:850px;margin:0 auto;background:#fff;border:1px solid #dce7fb;border-radius:20px;padding:28px 30px;box-shadow:0 10px 30px #23395b08}
+    .update-help h2{font-size:26px;margin:0 0 8px}.update-help>p{color:var(--muted);margin:0 0 16px}
+    .update-steps{margin:0;padding-right:22px}.update-steps li{padding:4px 0}.update-note{margin-top:17px;padding:13px 15px;border-radius:12px;background:#edf4ff;color:#24477f;font-size:14px}
     .download{background:#172b4d;color:white;border-radius:26px;padding:42px;text-align:center}.download h2{font-size:32px;margin:0 0 8px}.download>p{color:#c6d2e5;margin:0 0 25px}.platforms{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.platforms .btn{background:white;color:#172b4d;min-width:205px}.platforms .btn:hover{background:#edf4ff}.version{font-size:12px;color:#c6d2e5;margin-top:20px}
     footer{padding:30px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{text-decoration:none}
-    @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0;gap:30px}.visual{min-height:260px}.features{grid-template-columns:1fr}.download{padding:32px 20px}section{padding:48px 0}}
+    @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0;gap:30px}.visual{min-height:260px}.features{grid-template-columns:1fr}.download{padding:32px 20px}section{padding:48px 0}.update-help{padding:23px 20px}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <a class="brand" href="#" aria-label="MiniNotes - דף הבית"><img src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="לוגו MiniNotes"><span>MiniNotes</span></a>
-      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#download">הורדה</a><a href="https://github.com/shimiamos19/MiniNotes/releases/latest">גרסה אחרונה</a></nav>
+      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#update-help">איך מעדכנים?</a><a href="#download">הורדה</a><a href="https://github.com/shimiamos19/MiniNotes/releases/latest">גרסה אחרונה</a></nav>
     </header>
     <main>
       <div class="hero">
@@ -63,6 +66,19 @@
           <article class="feature"><div class="icon">🌍</div><h3>שפות שונות</h3><p>בחרו את שפת הממשק בהתאם להעדפה שלכם.</p></article>
           <article class="feature"><div class="icon">💻</div><h3>למחשב שלכם</h3><p>אפליקציה שולחנית ייעודית ל-Windows ול-macOS.</p></article>
           <article class="feature"><div class="icon">🔄</div><h3>בדיקת עדכונים</h3><p>בדקו מתוך האפליקציה אם זמינה גרסה חדשה והורידו אותה באופן ידני.</p></article>
+        </div>
+      </section>
+      <section id="update-help">
+        <div class="update-help">
+          <h2>איך מעדכנים את MiniNotes ב-Windows?</h2>
+          <p>לפני התקנת עדכון, חשוב לסגור את האפליקציה לחלוטין. סגירת חלון הפתקים בלבד עלולה להשאיר את MiniNotes פועלת ברקע.</p>
+          <ol class="update-steps">
+            <li>ליד השעון בשורת המשימות, לחצו על החץ הקטן (^) שמציג את הסמלים המוסתרים.</li>
+            <li>אתרו את הסמל של MiniNotes באזור שנפתח.</li>
+            <li>לחצו עליו עם הכפתור הימני של העכבר ובחרו באפשרות יציאה (Exit או Quit, בהתאם לשפה שמוצגת).</li>
+            <li>לאחר שהאפליקציה נסגרה לחלוטין, הפעילו את קובץ ההתקנה של הגרסה החדשה שהורדתם.</li>
+          </ol>
+          <div class="update-note">חשוב: יש לסגור את MiniNotes דרך הסמל ליד השעון ולא רק ללחוץ על X בחלון, כדי שלא יישארו תהליכים של האפליקציה פועלים ברקע בזמן העדכון.</div>
         </div>
       </section>
       <section id="download">
