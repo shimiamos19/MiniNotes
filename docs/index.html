@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7faff">
+  <meta name="description" content="MiniNotes - פתקים דיגיטליים פשוטים, צבעוניים ונוחים לשימוש במחשב. הורדה בחינם ל-Windows ול-macOS.">
+  <meta property="og:title" content="MiniNotes - הפתקים שלך, בדרך הפשוטה">
+  <meta property="og:description" content="אפליקציית פתקים שולחנית נקייה, פשוטה ונוחה.">
+  <meta property="og:type" content="website">
+  <title>MiniNotes - הפתקים שלך, בדרך הפשוטה</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png">
+  <style>
+    :root{color-scheme:light;--ink:#17243b;--muted:#64748b;--blue:#2864dc;--line:#e5ebf4;--paper:#fff;--bg:#f7faff}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Hebrew",sans-serif;line-height:1.65}
+    a{color:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:21px;font-weight:800;letter-spacing:-.5px}.brand img{width:42px;height:42px;object-fit:contain}
+    nav{display:flex;gap:26px;color:var(--muted);font-size:14px}nav a{text-decoration:none}nav a:hover{color:var(--blue)}
+    .hero{padding:75px 0 70px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:45px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce7fb;background:#edf4ff;color:#2456b6;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+    h1{font-size:clamp(40px,6vw,66px);line-height:1.08;letter-spacing:-2px;margin:20px 0 18px}h1 span{color:var(--blue)}
+    .lead{font-size:19px;color:var(--muted);max-width:520px;margin:0 0 28px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;transition:.18s}
+    .primary{background:var(--blue);color:white;box-shadow:0 8px 20px #2864dc2b}.primary:hover{background:#1e52c0;transform:translateY(-1px)}.secondary{background:white;border:1px solid var(--line)}.secondary:hover{border-color:#b8c9e7}
+    .fine{font-size:12px;color:var(--muted);margin-top:13px}
+    .visual{background:linear-gradient(145deg,#eaf2ff,#f5f8ff 60%,#e9f5ff);border:1px solid #e1eaf8;border-radius:28px;padding:30px;min-height:360px;display:grid;place-items:center;position:relative;overflow:hidden}
+    .visual:before,.visual:after{content:"";position:absolute;border-radius:50%;background:#ffffff80}.visual:before{width:210px;height:210px;top:-85px;left:-70px}.visual:after{width:160px;height:160px;bottom:-75px;right:-55px}
+    .logo{width:min(100%,300px);height:auto;position:relative;z-index:1;filter:drop-shadow(0 18px 25px #355a8a20)}
+    section{padding:65px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 34px}.section-head h2{font-size:32px;line-height:1.2;margin:0 0 10px}.section-head p{margin:0;color:var(--muted)}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{background:white;border:1px solid var(--line);border-radius:18px;padding:23px}.feature .icon{width:42px;height:42px;border-radius:13px;background:#edf4ff;display:grid;place-items:center;font-size:21px;margin-bottom:14px}.feature h3{font-size:17px;margin:0 0 6px}.feature p{font-size:14px;color:var(--muted);margin:0}
+    .download{background:#172b4d;color:white;border-radius:26px;padding:42px;text-align:center}.download h2{font-size:32px;margin:0 0 8px}.download>p{color:#c6d2e5;margin:0 0 25px}.platforms{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.platforms .btn{background:white;color:#172b4d;min-width:205px}.platforms .btn:hover{background:#edf4ff}.version{font-size:12px;color:#c6d2e5;margin-top:20px}
+    footer{padding:30px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{text-decoration:none}
+    @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0;gap:30px}.visual{min-height:260px}.features{grid-template-columns:1fr}.download{padding:32px 20px}section{padding:48px 0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#" aria-label="MiniNotes - דף הבית"><img src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="לוגו MiniNotes"><span>MiniNotes</span></a>
+      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#download">הורדה</a><a href="https://github.com/shimiamos19/MiniNotes/releases/latest">גרסה אחרונה</a></nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow"><span>✦</span> פשוט. נקי. נוח.</div>
+          <h1>הפתקים שלך,<br><span>בדרך הפשוטה.</span></h1>
+          <p class="lead">MiniNotes היא אפליקציית פתקים למחשב שעוזרת לשמור רעיונות, משימות ותזכורות קטנות - בלי להסתבך.</p>
+          <div class="actions">
+            <a class="btn primary" href="#download">הורדת MiniNotes <span aria-hidden="true">↓</span></a>
+            <a class="btn secondary" href="https://github.com/shimiamos19/MiniNotes">מידע על הפרויקט</a>
+          </div>
+          <p class="fine">זמינה ל-Windows ול-macOS · הורדה ללא תשלום</p>
+        </div>
+        <div class="visual"><img class="logo" src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="הלוגו של MiniNotes"></div>
+      </div>
+      <section id="features">
+        <div class="section-head"><h2>כל מה שצריך. בלי עומס.</h2><p>מקום פשוט ונוח לרכז בו את הדברים שחשוב לזכור.</p></div>
+        <div class="features">
+          <article class="feature"><div class="icon">📝</div><h3>פתקים מסודרים</h3><p>שמרו רעיונות, מחשבות ומידע חשוב במקום אחד ונוח לגישה.</p></article>
+          <article class="feature"><div class="icon">🎨</div><h3>צבעים לבחירה</h3><p>השתמשו בצבעים שונים כדי להבדיל בין פתקים ולמצוא אותם בקלות.</p></article>
+          <article class="feature"><div class="icon">⏰</div><h3>תאריך ושעה</h3><p>הוסיפו מועד לפתק כדי לזכור משימות ודברים שצריך לטפל בהם.</p></article>
+          <article class="feature"><div class="icon">🌍</div><h3>שפות שונות</h3><p>בחרו את שפת הממשק בהתאם להעדפה שלכם.</p></article>
+          <article class="feature"><div class="icon">💻</div><h3>למחשב שלכם</h3><p>אפליקציה שולחנית ייעודית ל-Windows ול-macOS.</p></article>
+          <article class="feature"><div class="icon">🔄</div><h3>בדיקת עדכונים</h3><p>בדקו מתוך האפליקציה אם זמינה גרסה חדשה והורידו אותה באופן ידני.</p></article>
+        </div>
+      </section>
+      <section id="download">
+        <div class="download">
+          <h2>מתחילים עם MiniNotes</h2>
+          <p>בחרו את הגרסה המתאימה למחשב שלכם והורידו בחינם.</p>
+          <div class="platforms">
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-Setup.exe">↓ &nbsp; Windows</a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Apple-Silicon.zip">↓ &nbsp; macOS - Apple Silicon</a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Intel.zip">↓ &nbsp; macOS - Intel</a>
+          </div>
+          <div class="version">גרסה 1.6.4 · <a href="https://github.com/shimiamos19/MiniNotes/releases/latest" style="color:#fff">לכל הגרסאות והעדכונים</a></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>© <span id="year"></span> MiniNotes. כל הזכויות שמורות.</span><span><a href="https://github.com/shimiamos19/MiniNotes">GitHub</a> · נבנה כדי לשמור על הפשטות.</span></footer>
+  </div>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
