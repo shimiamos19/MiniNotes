@@ -2647,7 +2647,6 @@ class MiniNotes(QWidget):
                 raise RuntimeError(
                     "The update helper did not confirm that it started."
                 )
-            self.exit_application()
 
         except Exception as error:
             QMessageBox.warning(
@@ -2655,6 +2654,12 @@ class MiniNotes(QWidget):
                 tr("update_available_title"),
                 tr("update_install_error", error=error)
             )
+            return
+
+        # The helper has confirmed startup. Keep application shutdown separate
+        # from installer-launch error handling so a shutdown exception cannot
+        # be misreported as an update installation failure.
+        self.exit_application()
 
     def fail_update_download(self, error):
         self.update_progress_box.close()
