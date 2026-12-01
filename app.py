@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     Qt, QDate, QTime, QUrl, QTimer, QLocale, QPoint, QThread, Signal
 )
 
-from PySide6.QtGui import QIcon, QDesktopServices, QPixmap
+from PySide6.QtGui import QIcon, QDesktopServices
 
 from updater import check_for_update, download_update, install_update
 
