@@ -2639,7 +2639,14 @@ class MiniNotes(QWidget):
         self.update_progress_box.close()
 
         try:
-            install_update(installer_path, self.available_update.get("version"))
+            update_started = install_update(
+                installer_path,
+                self.available_update.get("version")
+            )
+            if update_started is not True:
+                raise RuntimeError(
+                    "The update helper did not confirm that it started."
+                )
             self.exit_application()
 
         except Exception as error:
