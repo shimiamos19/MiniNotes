@@ -18,13 +18,13 @@ from PySide6.QtCore import (
     Qt, QDate, QTime, QUrl, QTimer, QLocale, QPoint, QThread, Signal
 )
 
-from PySide6.QtGui import QIcon, QDesktopServices
+from PySide6.QtGui import QIcon, QDesktopServices, QPixmap
 
 from updater import check_for_update, download_update, install_update
 
 
-APP_VERSION = "1.5.9"
-RELEASE_DATE = "29/11/2026"
+APP_VERSION = "1.6.0"
+RELEASE_DATE = "01/12/2026"
 
 
 class UpdateCheckWorker(QThread):
@@ -2685,11 +2685,15 @@ class MiniNotes(QWidget):
         header.addWidget(self.menu_button)
         header.addStretch()
 
-        self.title_label = QLabel("MiniNotes")
-
-        self.title_label.setStyleSheet(
-            "font-size: 27px; font-weight: bold;"
+        self.title_label = QLabel()
+        self.title_label.setPixmap(
+            QIcon(resource_path("mininotes.ico")).pixmap(48, 48)
         )
+        self.title_label.setFixedSize(48, 48)
+        self.title_label.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+        )
+        self.title_label.setToolTip("MiniNotes")
 
         header.addWidget(self.title_label)
 
