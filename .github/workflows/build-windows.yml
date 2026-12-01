@@ -29,6 +29,96 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install PySide6 PyInstaller
 
+      - name: Synchronize installer version
+        shell: pwsh
+        run: |
+          $pythonScript = @'
+          import re
+          from pathlib import Path
+
+          app_text = Path("app.py").read_text(encoding="utf-8")
+          match = re.search(r'^APP_VERSION = "(\\d+\\.\\d+\\.\\d+)"        run: python -m py_compile app.py updater.py
+
+      - name: Build MiniNotes executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name MiniNotes --icon=mininotes.ico --add-data "mininotes.ico;." app.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            throw "Inno Setup compiler was not found: $compiler"
+          }
+          & $compiler installer.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiniNotes-Windows
+          path: |
+            dist/MiniNotes.exe
+            Output/MiniNotes-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+, app_text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Could not read a valid APP_VERSION from app.py")
+          version = match.group(1)
+
+          installer_path = Path("installer.iss")
+          installer_text = installer_path.read_text(encoding="utf-8")
+          installer_text, count = re.subn(
+              r'^#define MyAppVersion "[^"]+"        run: python -m py_compile app.py updater.py
+
+      - name: Build MiniNotes executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name MiniNotes --icon=mininotes.ico --add-data "mininotes.ico;." app.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            throw "Inno Setup compiler was not found: $compiler"
+          }
+          & $compiler installer.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiniNotes-Windows
+          path: |
+            dist/MiniNotes.exe
+            Output/MiniNotes-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+,
+              f'#define MyAppVersion "{version}"',
+              installer_text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if count != 1:
+              raise SystemExit("Could not update MyAppVersion in installer.iss")
+          installer_path.write_text(installer_text, encoding="utf-8")
+          print(f"Building MiniNotes version {version}")
+          '@
+          $pythonScript | python -
       - name: Check Python syntax
         run: python -m py_compile app.py updater.py
 
