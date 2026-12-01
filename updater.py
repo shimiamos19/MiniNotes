@@ -258,8 +258,38 @@ try {
         script = script.replace("__EXPECTED_VERSION__", str(expected_version or "unknown").replace("'", "''"))
         script_path = Path(installer_path).with_name("install-update.ps1")
         script_path.write_text(script, encoding="utf-8-sig")
-        creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", str(script_path)], creationflags=creation_flags, close_fds=True)
+        powershell_path = Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        if not powershell_path.is_file():
+            raise RuntimeError("Windows PowerShell was not found.")
+
+        creation_flags = (
+            getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        )
+        update_process = subprocess.Popen(
+            [
+                str(powershell_path),
+                "-NoProfile",
+                "-WindowStyle",
+                "Hidden",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(script_path),
+            ],
+            creationflags=creation_flags,
+            close_fds=True,
+        )
+
+        # Give PowerShell a moment to start. If it exits immediately, report
+        # the failure instead of letting the app close as if the update started.
+        import time
+        time.sleep(0.75)
+        if update_process.poll() is not None:
+            raise RuntimeError(
+                f"Update helper exited immediately with code {update_process.returncode}."
+            )
+
         return
 
     if system == "Darwin":
