@@ -2573,20 +2573,6 @@ class MiniNotes(QWidget):
         if release_notes:
             dialog.setInformativeText(release_notes[:1500])
 
-        update_button = dialog.addButton(
-            tr("update_install"),
-            QMessageBox.ButtonRole.AcceptRole
-        )
-        dialog.addButton(
-            tr("update_later"),
-            QMessageBox.ButtonRole.RejectRole
-        )
-
-        dialog.exec()
-
-        if dialog.clickedButton() == update_button:
-            self.start_update_download()
-
         download_button = dialog.addButton(
             tr("update_install"),
             QMessageBox.ButtonRole.AcceptRole
