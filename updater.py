@@ -5,6 +5,7 @@ Updates are fetched only from the official GitHub Releases page for this project
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -159,6 +160,7 @@ $logDirectory = Join-Path $env:LOCALAPPDATA 'MiniNotes'
 $logPath = Join-Path $logDirectory 'update.log'
 $installer = '__INSTALLER_PATH__'
 $installKey = '__INSTALL_KEY__'
+$readyPath = '__READY_PATH__'
 $appProcessId = __APP_PROCESS_ID__
 $expectedVersion = '__EXPECTED_VERSION__'
 $scriptRevision = '1.5.8'
@@ -173,6 +175,8 @@ try {
     New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
     Write-UpdateLog "Update helper started. Script revision: $scriptRevision. Target version: $expectedVersion."
     Add-Type -AssemblyName System.Windows.Forms
+    Set-Content -LiteralPath $readyPath -Value 'ready' -Encoding ASCII
+    Write-UpdateLog 'Update helper initialization confirmed to the application.'
 
     # Ask every running MiniNotes instance to close normally first.
     $processDeadline = (Get-Date).AddSeconds(25)
@@ -232,8 +236,25 @@ try {
         throw "MiniNotes.exe was not found at the expected location: $appPath"
     }
 
+    $installedVersion = $null
+    for ($attempt = 0; $attempt -lt 10; $attempt++) {
+        $entry = Get-ItemProperty -Path $installKey -Name DisplayVersion -ErrorAction SilentlyContinue
+        if ($entry -and $entry.DisplayVersion) {
+            $installedVersion = [string]$entry.DisplayVersion
+            if ($installedVersion -eq $expectedVersion) { break }
+        }
+        Start-Sleep -Seconds 1
+    }
+    if (-not $installedVersion) {
+        throw "Could not read the installed version from the Windows uninstall registry entry."
+    }
+    if ($installedVersion -ne $expectedVersion) {
+        throw "Version verification failed. Expected $expectedVersion but found $installedVersion."
+    }
+
     $installedFile = Get-Item -LiteralPath $appPath
     Write-UpdateLog "Verified application file: $appPath (modified $($installedFile.LastWriteTime))."
+    Write-UpdateLog "Verified installed version: $installedVersion."
     Write-UpdateLog 'Update completed. Launching MiniNotes.'
     [System.Windows.Forms.MessageBox]::Show('MiniNotes was updated successfully.', 'MiniNotes update', 'OK', 'Information') | Out-Null
     Start-Process -FilePath $appPath
@@ -249,13 +270,19 @@ try {
         [System.Windows.Forms.MessageBox]::Show($message, 'MiniNotes update', 'OK', 'Error') | Out-Null
     } catch {}
 } finally {
+    Remove-Item -LiteralPath $readyPath -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
 }
 """
+        target_version = str(expected_version or "").strip()
+        if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", target_version):
+            raise ValueError("A valid target version is required to install this update.")
+        ready_path = str(Path(installer_path).with_name("update-helper.ready")).replace("'", "''")
         script = script.replace("__APP_PROCESS_ID__", str(process_id))
         script = script.replace("__INSTALLER_PATH__", installer)
         script = script.replace("__INSTALL_KEY__", install_key)
-        script = script.replace("__EXPECTED_VERSION__", str(expected_version or "unknown").replace("'", "''"))
+        script = script.replace("__READY_PATH__", ready_path)
+        script = script.replace("__EXPECTED_VERSION__", target_version)
         script_path = Path(installer_path).with_name("install-update.ps1")
         script_path.write_text(script, encoding="utf-8-sig")
         powershell_path = Path(os.environ.get("SystemRoot", r"C:\\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
@@ -281,16 +308,31 @@ try {
             close_fds=True,
         )
 
-        # Give PowerShell a moment to start. If it exits immediately, report
-        # the failure instead of letting the app close as if the update started.
+        # Wait for the helper to initialize its logging and load the required
+        # Windows components before allowing the application to close.
         import time
-        time.sleep(0.75)
-        if update_process.poll() is not None:
-            raise RuntimeError(
-                f"Update helper exited immediately with code {update_process.returncode}."
-            )
+        ready_file = Path(ready_path)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            if ready_file.is_file():
+                if update_process.poll() is None:
+                    return True
+                break
+            if update_process.poll() is not None:
+                break
+            time.sleep(0.1)
 
-        return True
+        exit_code = update_process.poll()
+        if exit_code is None:
+            try:
+                update_process.terminate()
+                update_process.wait(timeout=3)
+            except Exception:
+                pass
+            raise RuntimeError("The update helper did not finish its startup check within 10 seconds.")
+        raise RuntimeError(
+            f"Update helper exited before confirming startup (exit code {exit_code})."
+        )
 
     if system == "Darwin":
         if not getattr(sys, "frozen", False):
