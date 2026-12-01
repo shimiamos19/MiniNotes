@@ -32,7 +32,7 @@
     .update-help{max-width:850px;margin:0 auto;background:#fff;border:1px solid #dce7fb;border-radius:20px;padding:28px 30px;box-shadow:0 10px 30px #23395b08}
     .update-help h2{font-size:26px;margin:0 0 8px}.update-help>p{color:var(--muted);margin:0 0 16px}
     .update-steps{margin:0;padding-right:22px}.update-steps li{padding:4px 0}.update-note{margin-top:17px;padding:13px 15px;border-radius:12px;background:#edf4ff;color:#24477f;font-size:14px}
-    .download{background:#172b4d;color:white;border-radius:26px;padding:42px;text-align:center}.download h2{font-size:32px;margin:0 0 8px}.download>p{color:#c6d2e5;margin:0 0 25px}.platforms{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.platforms .btn{background:white;color:#172b4d;min-width:205px}.platforms .btn:hover{background:#edf4ff}.version{font-size:12px;color:#c6d2e5;margin-top:20px}
+    .download{background:#172b4d;color:white;border-radius:26px;padding:42px;text-align:center}.download h2{font-size:32px;margin:0 0 8px}.download>p{color:#c6d2e5;margin:0 0 25px}.platforms{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.platforms{align-items:center;gap:22px}.platforms .btn{position:relative;isolation:isolate;flex-direction:column;gap:5px;min-width:190px;min-height:132px;padding:20px 18px 16px;background:#fff2a8;color:#26334a;border:1px solid #e8d77c;border-radius:4px 4px 15px 4px;box-shadow:0 9px 18px #071a3326;font-size:16px;transform:rotate(-2deg);overflow:hidden}.platforms .btn:nth-child(2){background:#d9f3df;border-color:#b5dfbf;transform:rotate(1.5deg)}.platforms .btn:nth-child(3){background:#dceaff;border-color:#b9d1f4;transform:rotate(-1deg)}.platforms .btn:before{content:"";position:absolute;top:0;left:0;width:25px;height:25px;background:#ffffff80;clip-path:polygon(0 0,100% 0,0 100%);z-index:-1}.platforms .btn:hover{filter:brightness(.98);transform:translateY(-5px) rotate(0deg);box-shadow:0 14px 22px #071a3330}.download-icon{font-size:30px;line-height:1.2}.download-hint{font-size:11px;font-weight:400;opacity:.72}.version{font-size:12px;color:#c6d2e5;margin-top:22px}
     footer{padding:30px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{text-decoration:none}
     @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:48px 0;gap:30px}.visual{min-height:260px}.features{grid-template-columns:1fr}.download{padding:32px 20px}section{padding:48px 0}.update-help{padding:23px 20px}}
   </style>
@@ -41,7 +41,7 @@
   <div class="wrap">
     <header>
       <a class="brand" href="#" aria-label="MiniNotes - דף הבית"><img src="https://raw.githubusercontent.com/shimiamos19/MiniNotes/main/mininotes.png" alt="לוגו MiniNotes"><span>MiniNotes</span></a>
-      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#update-help">איך מעדכנים?</a><a href="#download">הורדה</a><a href="https://github.com/shimiamos19/MiniNotes/releases/latest">גרסה אחרונה</a></nav>
+      <nav aria-label="ניווט ראשי"><a href="#features">מה אפשר לעשות?</a><a href="#update-help">איך מעדכנים?</a><a href="#download">הורדה</a></nav>
     </header>
     <main>
       <div class="hero">
@@ -51,7 +51,6 @@
           <p class="lead">MiniNotes היא אפליקציית פתקים למחשב שעוזרת לשמור רעיונות, משימות ותזכורות קטנות - בלי להסתבך.</p>
           <div class="actions">
             <a class="btn primary" href="#download">הורדת MiniNotes <span aria-hidden="true">↓</span></a>
-            <a class="btn secondary" href="https://github.com/shimiamos19/MiniNotes">מידע על הפרויקט</a>
           </div>
           <p class="fine">זמינה ל-Windows ול-macOS · הורדה ללא תשלום</p>
         </div>
@@ -86,15 +85,15 @@
           <h2>מתחילים עם MiniNotes</h2>
           <p>בחרו את הגרסה המתאימה למחשב שלכם והורידו בחינם.</p>
           <div class="platforms">
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-Setup.exe">↓ &nbsp; Windows</a>
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Apple-Silicon.zip">↓ &nbsp; macOS - Apple Silicon</a>
-            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Intel.zip">↓ &nbsp; macOS - Intel</a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-Setup.exe"><span class="download-icon">🪟</span><span>Windows</span><span class="download-hint">הורדה למחשב</span></a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Apple-Silicon.zip"><span class="download-icon">🍎</span><span>macOS - Apple Silicon</span><span class="download-hint">למחשבי Mac עם שבב Apple</span></a>
+            <a class="btn" href="https://github.com/shimiamos19/MiniNotes/releases/download/v1.6.4/MiniNotes-macOS-Intel.zip"><span class="download-icon">💻</span><span>macOS - Intel</span><span class="download-hint">למחשבי Mac עם מעבד Intel</span></a>
           </div>
-          <div class="version">גרסה 1.6.4 · <a href="https://github.com/shimiamos19/MiniNotes/releases/latest" style="color:#fff">לכל הגרסאות והעדכונים</a></div>
+          <div class="version">גרסה 1.6.4</div>
         </div>
       </section>
     </main>
-    <footer><span>© <span id="year"></span> MiniNotes. כל הזכויות שמורות.</span><span><a href="https://github.com/shimiamos19/MiniNotes">GitHub</a> · נבנה כדי לשמור על הפשטות.</span></footer>
+    <footer><span>© <span id="year"></span> MiniNotes. כל הזכויות שמורות.</span><span>נבנה כדי לשמור על הפשטות.</span></footer>
   </div>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
