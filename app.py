@@ -2453,7 +2453,7 @@ class MiniNotes(QWidget):
         self.setLayoutDirection(direction())
 
         self.setWindowIcon(
-            QIcon(resource_path("mininotes.ico"))
+            QIcon(resource_path("mininotes.png"))
         )
 
         # יצירת הממשק
@@ -2610,7 +2610,7 @@ class MiniNotes(QWidget):
 
         self.title_label = QLabel()
         self.title_label.setPixmap(
-            QIcon(resource_path("mininotes.ico")).pixmap(48, 48)
+            QIcon(resource_path("mininotes.png")).pixmap(48, 48)
         )
         self.title_label.setFixedSize(48, 48)
         self.title_label.setAlignment(
