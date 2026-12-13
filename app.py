@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     Qt, QDate, QTime, QUrl, QTimer, QLocale, QPoint, QThread, Signal
 )
 
-from PySide6.QtGui import QIcon, QDesktopServices
+from PySide6.QtGui import QIcon, QDesktopServices, QTextCharFormat, QColor
 
 from updater import check_for_update
 
@@ -177,7 +177,14 @@ TEXT = {
         "check_updates": "בדוק עדכונים",
         "checking_updates": "בודק אם קיימים עדכונים...",
         "up_to_date": "האפליקציה מעודכנת לגרסה האחרונה.",
-        "update_check_error": "לא ניתן לבדוק עדכונים כרגע. בדוק את חיבור האינטרנט ונסה שוב."
+        "update_check_error": "לא ניתן לבדוק עדכונים כרגע. בדוק את חיבור האינטרנט ונסה שוב.",
+        "calendar_view": "לוח שנה",
+        "notes_view": "חזרה לפתקים",
+        "calendar_day": "פתקים ומשימות בתאריך",
+        "calendar_add": "יצירת פתק לתאריך זה",
+        "calendar_empty": "אין פתקים או משימות בתאריך הזה.",
+        "calendar_task": "משימה",
+        "calendar_note": "פתק",
     },
 
     "en": {
@@ -286,7 +293,14 @@ TEXT = {
         "check_updates": "Check for updates",
         "checking_updates": "Checking for updates...",
         "up_to_date": "MiniNotes is up to date.",
-        "update_check_error": "Could not check for updates. Check your internet connection and try again."
+        "update_check_error": "Could not check for updates. Check your internet connection and try again.",
+        "calendar_view": "Calendar",
+        "notes_view": "Back to notes",
+        "calendar_day": "Notes and tasks on",
+        "calendar_add": "Create a note for this date",
+        "calendar_empty": "No notes or tasks on this date.",
+        "calendar_task": "Task",
+        "calendar_note": "Note",
     },
 
     "ru": {
@@ -395,7 +409,14 @@ TEXT = {
         "check_updates": "Проверить обновления",
         "checking_updates": "Проверка обновлений...",
         "up_to_date": "У вас установлена последняя версия MiniNotes.",
-        "update_check_error": "Не удалось проверить обновления. Проверьте подключение к интернету и повторите попытку."
+        "update_check_error": "Не удалось проверить обновления. Проверьте подключение к интернету и повторите попытку.",
+        "calendar_view": "Календарь",
+        "notes_view": "Назад к заметкам",
+        "calendar_day": "Заметки и задачи на",
+        "calendar_add": "Создать заметку на эту дату",
+        "calendar_empty": "На эту дату нет заметок или задач.",
+        "calendar_task": "Задача",
+        "calendar_note": "Заметка",
     },
 
     "ar": {
@@ -504,7 +525,14 @@ TEXT = {
         "check_updates": "التحقق من وجود تحديثات",
         "checking_updates": "جارٍ التحقق من التحديثات...",
         "up_to_date": "لديك أحدث إصدار من MiniNotes.",
-        "update_check_error": "تعذر التحقق من التحديثات. تحقق من اتصال الإنترنت وحاول مرة أخرى."
+        "update_check_error": "تعذر التحقق من التحديثات. تحقق من اتصال الإنترنت وحاول مرة أخرى.",
+        "calendar_view": "التقويم",
+        "notes_view": "العودة إلى الملاحظات",
+        "calendar_day": "الملاحظات والمهام في",
+        "calendar_add": "إنشاء ملاحظة لهذا التاريخ",
+        "calendar_empty": "لا توجد ملاحظات أو مهام في هذا التاريخ.",
+        "calendar_task": "مهمة",
+        "calendar_note": "ملاحظة",
     },
 
     "es": {
@@ -613,7 +641,14 @@ TEXT = {
         "check_updates": "Buscar actualizaciones",
         "checking_updates": "Buscando actualizaciones...",
         "up_to_date": "MiniNotes está actualizado.",
-        "update_check_error": "No se pudieron comprobar las actualizaciones. Comprueba tu conexión a Internet e inténtalo de nuevo."
+        "update_check_error": "No se pudieron comprobar las actualizaciones. Comprueba tu conexión a Internet e inténtalo de nuevo.",
+        "calendar_view": "Calendario",
+        "notes_view": "Volver a las notas",
+        "calendar_day": "Notas y tareas del",
+        "calendar_add": "Crear una nota para esta fecha",
+        "calendar_empty": "No hay notas ni tareas en esta fecha.",
+        "calendar_task": "Tarea",
+        "calendar_note": "Nota",
     }
 }
 
@@ -2728,6 +2763,9 @@ class MiniNotes(QWidget):
 
         sort_layout.addWidget(self.sort_label)
         sort_layout.addWidget(self.sort_combo)
+        self.calendar_view_button = QPushButton(tr("calendar_view"))
+        self.calendar_view_button.clicked.connect(self.toggle_calendar_view)
+        sort_layout.addWidget(self.calendar_view_button)
         sort_layout.addStretch()
 
         root.addLayout(sort_layout)
@@ -2826,7 +2864,39 @@ class MiniNotes(QWidget):
         content.addLayout(right_panel, 1)
         content.addWidget(self.note_panel, 1)
 
-        root.addLayout(content, 1)
+        content_widget = QWidget()
+        content_widget.setLayout(content)
+        self.view_stack = QStackedWidget()
+        self.view_stack.addWidget(content_widget)
+
+        self.calendar_page = QWidget()
+        calendar_page_layout = QVBoxLayout(self.calendar_page)
+        calendar_content = QHBoxLayout()
+        self.month_calendar = QCalendarWidget()
+        self.month_calendar.setGridVisible(True)
+        self.month_calendar.setMinimumWidth(390)
+        self.month_calendar.selectionChanged.connect(self.refresh_calendar_day)
+        calendar_content.addWidget(self.month_calendar, 2)
+
+        calendar_side = QVBoxLayout()
+        self.calendar_day_label = QLabel()
+        self.calendar_day_label.setStyleSheet("font-size: 18px; font-weight: bold;")
+        self.calendar_items = QListWidget()
+        self.calendar_items.itemDoubleClicked.connect(self.open_calendar_note)
+        self.calendar_empty_label = QLabel(tr("calendar_empty"))
+        self.calendar_empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.calendar_add_button = QPushButton(tr("calendar_add"))
+        self.calendar_add_button.clicked.connect(self.add_calendar_note)
+        calendar_side.addWidget(self.calendar_day_label)
+        calendar_side.addWidget(self.calendar_items, 1)
+        calendar_side.addWidget(self.calendar_empty_label)
+        calendar_side.addWidget(self.calendar_add_button)
+        calendar_content.addLayout(calendar_side, 3)
+        calendar_page_layout.addLayout(calendar_content, 1)
+        self.view_stack.addWidget(self.calendar_page)
+        root.addWidget(self.view_stack, 1)
+        self.set_calendar_locale()
+        self.refresh_calendar()
 
         # כפתורים תחתונים
         bottom_buttons = QHBoxLayout()
@@ -2866,6 +2936,115 @@ class MiniNotes(QWidget):
         )
 
         root.addWidget(self.status_label)
+
+    def set_calendar_locale(self):
+        language = CURRENT_SETTINGS.get("language", "en")
+        if language == "he":
+            locale = QLocale(QLocale.Language.Hebrew, QLocale.Country.Israel)
+        elif language == "ar":
+            locale = QLocale(QLocale.Language.Arabic)
+        elif language == "es":
+            locale = QLocale(QLocale.Language.Spanish)
+        elif language == "ru":
+            locale = QLocale(QLocale.Language.Russian)
+        else:
+            locale = QLocale(QLocale.Language.English)
+        self.month_calendar.setLocale(locale)
+        self.month_calendar.setLayoutDirection(direction())
+
+    def toggle_calendar_view(self):
+        if self.view_stack.currentIndex() == 0:
+            self.view_stack.setCurrentIndex(1)
+            self.calendar_view_button.setText(tr("notes_view"))
+            self.refresh_calendar()
+        else:
+            self.view_stack.setCurrentIndex(0)
+            self.calendar_view_button.setText(tr("calendar_view"))
+
+    def refresh_calendar(self):
+        if not hasattr(self, "month_calendar"):
+            return
+        self.month_calendar.setDateTextFormat(QDate(), QTextCharFormat())
+        marked_dates = set()
+        for note in self.notes:
+            due = parse_due(note.get("due_datetime"))
+            if due:
+                marked_dates.add(QDate(due.year, due.month, due.day))
+            created = note.get("created_at")
+            if created:
+                try:
+                    created_date = datetime.fromisoformat(created).date()
+                    marked_dates.add(QDate(created_date.year, created_date.month, created_date.day))
+                except (TypeError, ValueError):
+                    pass
+        for date in marked_dates:
+            fmt = QTextCharFormat()
+            fmt.setBackground(QColor("#DCEBFA"))
+            fmt.setForeground(QColor("#243247"))
+            fmt.setFontWeight(700)
+            self.month_calendar.setDateTextFormat(date, fmt)
+        self.refresh_calendar_day()
+
+    def refresh_calendar_day(self):
+        if not hasattr(self, "month_calendar"):
+            return
+        selected = self.month_calendar.selectedDate()
+        self.calendar_day_label.setText(
+            f"{tr('calendar_day')}: {selected.toString('dd/MM/yyyy')}"
+        )
+        self.calendar_items.clear()
+        matches = []
+        for note in self.notes:
+            due = parse_due(note.get("due_datetime"))
+            due_match = bool(due and due.date() == selected.toPython())
+            created_match = False
+            created = note.get("created_at")
+            if created:
+                try:
+                    created_match = datetime.fromisoformat(created).date() == selected.toPython()
+                except (TypeError, ValueError):
+                    pass
+            if due_match or created_match:
+                matches.append((due or datetime.max, note, due_match))
+        matches.sort(key=lambda item: (item[0], item[1].get("title", "").casefold()))
+        for due, note, is_task in matches:
+            prefix = f"{due.strftime('%H:%M')} - " if is_task and due != datetime.max else ""
+            kind = tr("calendar_task") if is_task else tr("calendar_note")
+            item = QListWidgetItem(f"{prefix}{note.get('title', '')}  ({kind})")
+            item.setData(Qt.ItemDataRole.UserRole, note.get("id"))
+            self.calendar_items.addItem(item)
+        has_items = self.calendar_items.count() > 0
+        self.calendar_items.setVisible(has_items)
+        self.calendar_empty_label.setVisible(not has_items)
+
+    def add_calendar_note(self):
+        dialog = NoteEditor(self)
+        selected = self.month_calendar.selectedDate()
+        dialog.date_input.setText(selected.toString("dd/MM/yyyy"))
+        dialog.due_check.setChecked(True)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        note = dialog.get_note()
+        now = now_in_app_timezone().isoformat(timespec="minutes")
+        note["id"] = str(uuid.uuid4())
+        note["color"] = random.choice(list(COLORS))
+        note["pinned"] = False
+        note["created_at"] = now
+        note["updated_at"] = now
+        note["floating"] = False
+        note["floating_minimized"] = False
+        note["floating_geometry"] = None
+        self.notes.append(note)
+        self.save_notes()
+        self.refresh_notes()
+        self.month_calendar.setSelectedDate(selected)
+        self.refresh_calendar()
+
+    def open_calendar_note(self, item):
+        note_id = item.data(Qt.ItemDataRole.UserRole)
+        if note_id:
+            self.edit_note_by_id(note_id)
+            self.refresh_calendar()
 
     def apply_style(self):
         apply_app_style(QApplication.instance())
@@ -2969,7 +3148,13 @@ class MiniNotes(QWidget):
         self.floating_button.setText(
             tr("floating_notes")
         )
-
+        self.calendar_view_button.setText(
+            tr("notes_view") if self.view_stack.currentIndex() == 1 else tr("calendar_view")
+        )
+        self.calendar_add_button.setText(tr("calendar_add"))
+        self.calendar_empty_label.setText(tr("calendar_empty"))
+        self.set_calendar_locale()
+        self.refresh_calendar()
         self.refresh_notes()
 
     def change_sort(self):
@@ -3241,6 +3426,7 @@ class MiniNotes(QWidget):
             self.set_preview_visible(False)
 
         self.update_summary()
+        self.refresh_calendar()
 
         self.status_label.setText(
             tr("saved_count", n=len(self.notes))
