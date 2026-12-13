@@ -3151,6 +3151,8 @@ class MiniNotes(QWidget):
         self.calendar_view_button.setText(
             tr("notes_view") if self.view_stack.currentIndex() == 1 else tr("calendar_view")
         )
+        self.calendar_add_button.setText(tr("calendar_add"))
+        self.calendar_empty_label.setText(tr("calendar_empty"))
         self.set_calendar_locale()
         self.refresh_calendar()
         self.refresh_notes()
