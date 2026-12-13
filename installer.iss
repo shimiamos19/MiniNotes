@@ -48,6 +48,10 @@ es.AppLangTitle=Elegir el idioma de la aplicación
 es.AppLangDescription=Elige un idioma
 es.AppLangSubCaption=Selecciona el idioma que MiniNotes utilizará al abrirse por primera vez:
 
+[InstallDelete]
+; Remove older MiniNotes desktop shortcuts before creating the current one.
+Type: files; Name: "{autodesktop}\\MiniNotes*.lnk"
+
 [Files]
 Source: "dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
