@@ -185,6 +185,11 @@ TEXT = {
         "calendar_empty": "אין פתקים או משימות בתאריך הזה.",
         "calendar_task": "משימה",
         "calendar_note": "פתק",
+        "finished_tasks": "מטלות שבוצעו / עבר זמנן",
+        "mark_done": "סימון כבוצע",
+        "mark_undone": "ביטול סימון ביצוע",
+        "task_done": "בוצע",
+        "task_overdue": "עבר הזמן",
     },
 
     "en": {
@@ -301,6 +306,11 @@ TEXT = {
         "calendar_empty": "No notes or tasks on this date.",
         "calendar_task": "Task",
         "calendar_note": "Note",
+        "finished_tasks": "Completed / overdue",
+        "mark_done": "Mark as done",
+        "mark_undone": "Mark as not done",
+        "task_done": "Completed",
+        "task_overdue": "Overdue",
     },
 
     "ru": {
@@ -417,6 +427,11 @@ TEXT = {
         "calendar_empty": "На эту дату нет заметок или задач.",
         "calendar_task": "Задача",
         "calendar_note": "Заметка",
+        "finished_tasks": "Выполненные / просроченные",
+        "mark_done": "Отметить выполненной",
+        "mark_undone": "Отменить выполнение",
+        "task_done": "Выполнено",
+        "task_overdue": "Просрочено",
     },
 
     "ar": {
@@ -533,6 +548,11 @@ TEXT = {
         "calendar_empty": "لا توجد ملاحظات أو مهام في هذا التاريخ.",
         "calendar_task": "مهمة",
         "calendar_note": "ملاحظة",
+        "finished_tasks": "المكتملة / المتأخرة",
+        "mark_done": "تحديد كمكتملة",
+        "mark_undone": "إلغاء الإكمال",
+        "task_done": "مكتملة",
+        "task_overdue": "متأخرة",
     },
 
     "es": {
@@ -649,6 +669,11 @@ TEXT = {
         "calendar_empty": "No hay notas ni tareas en esta fecha.",
         "calendar_task": "Tarea",
         "calendar_note": "Nota",
+        "finished_tasks": "Completadas / vencidas",
+        "mark_done": "Marcar como hecha",
+        "mark_undone": "Marcar como pendiente",
+        "task_done": "Completada",
+        "task_overdue": "Vencida",
     }
 }
 
@@ -823,6 +848,27 @@ def format_due(value):
     return due.strftime("%d/%m/%Y %H:%M")
 
 
+def task_status(note, now=None):
+    """A note without a due date is not a task."""
+    due = parse_due(note.get("due_datetime"))
+    if due is None:
+        return "note"
+    if note.get("completed") is True:
+        return "completed"
+    if due <= (now if now is not None else now_in_app_timezone()):
+        return "overdue"
+    return "pending"
+
+
+def task_status_label(note):
+    status = task_status(note)
+    if status == "completed":
+        return tr("task_done")
+    if status == "overdue":
+        return tr("task_overdue")
+    return ""
+
+
 def normalize_note(note, used_ids=None):
     if not isinstance(note, dict):
         return None
@@ -834,6 +880,7 @@ def normalize_note(note, used_ids=None):
     note.setdefault("content", "")
     note.setdefault("color", "white")
     note.setdefault("due_datetime", None)
+    note["completed"] = note.get("completed") is True and parse_due(note["due_datetime"]) is not None
     note.setdefault("pinned", False)
 
     note.setdefault("floating", False)
@@ -910,6 +957,7 @@ def load_notes():
                             "content": value,
                             "color": random.choice(list(COLORS)),
                             "due_datetime": None,
+                            "completed": False,
                             "pinned": False,
                             "created_at": created,
                             "updated_at": created,
@@ -1109,6 +1157,7 @@ class NoteEditor(QDialog):
             tr("new") if note is None else tr("edit")
         )
         self.setMinimumSize(460, 500)
+        self.original_due = parse_due(note.get("due_datetime")) if note else None
 
         layout = QVBoxLayout(self)
 
@@ -1377,7 +1426,7 @@ class NoteEditor(QDialog):
                 time.minute()
             )
 
-            if chosen < now_in_app_timezone():
+            if chosen < now_in_app_timezone() and chosen != self.original_due:
                 QMessageBox.warning(
                     self,
                     tr("date_time"),
@@ -1403,7 +1452,8 @@ class NoteEditor(QDialog):
         return {
             "title": self.title_input.text().strip(),
             "content": self.content_input.toPlainText().strip(),
-            "due_datetime": due_value
+            "due_datetime": due_value,
+            "completed": False
         }
 
 
@@ -1698,6 +1748,11 @@ class FloatingNote(QWidget):
         )
 
         paper_layout.addWidget(self.due_label)
+        self.done_button = QPushButton(tr("mark_done"))
+        self.done_button.clicked.connect(
+            lambda: self.main_window.toggle_task_completion(self.note_id)
+        )
+        paper_layout.addWidget(self.done_button)
 
         root.addWidget(paper, 1)
 
@@ -1729,10 +1784,15 @@ class FloatingNote(QWidget):
             note.get("due_datetime")
         )
 
+        status = task_status_label(note)
         self.due_label.setText(
-            f"{tr('due')}: {due}" if due else ""
+            f"{tr('due')}: {due}" + (f"  ·  {status}" if status else "") if due else ""
         )
 
+        self.done_button.setText(
+            tr("mark_undone") if note.get("completed") is True else tr("mark_done")
+        )
+        self.done_button.setVisible(bool(due) and not getattr(self, "is_collapsed", False))
         self.setLayoutDirection(direction())
 
         color = COLORS.get(
@@ -1805,6 +1865,7 @@ class FloatingNote(QWidget):
         self.edit_button.hide()
         self.content_label.hide()
         self.due_label.hide()
+        self.done_button.hide()
         self.resize_grip.hide()
 
         self.minimize_button.setText("↗")
@@ -1835,6 +1896,8 @@ class FloatingNote(QWidget):
         self.edit_button.show()
         self.content_label.show()
         self.due_label.show()
+        note = self.main_window.get_note_by_id(self.note_id)
+        self.done_button.setVisible(bool(note and parse_due(note.get("due_datetime"))))
         self.resize_grip.show()
 
         self.minimize_button.setText("−")
@@ -2774,7 +2837,7 @@ class MiniNotes(QWidget):
         content = QHBoxLayout()
 
         self.notes_list = QListWidget()
-        self.notes_list.setMinimumWidth(300)
+        self.notes_list.setMinimumWidth(190)
 
         self.notes_list.itemClicked.connect(
             self.show_note_in_dashboard
@@ -2790,6 +2853,16 @@ class MiniNotes(QWidget):
 
         right_panel.addWidget(self.notes_label)
         right_panel.addWidget(self.notes_list, 1)
+
+        self.finished_label = QLabel(tr("finished_tasks"))
+        self.finished_label.setWordWrap(True)
+        self.finished_list = QListWidget()
+        self.finished_list.setMinimumWidth(190)
+        self.finished_list.itemClicked.connect(self.show_note_in_dashboard)
+        self.finished_list.itemDoubleClicked.connect(self.open_note_floating)
+        finished_panel = QVBoxLayout()
+        finished_panel.addWidget(self.finished_label)
+        finished_panel.addWidget(self.finished_list, 1)
 
         self.note_panel = QFrame()
         self.note_panel.setObjectName("dashboardNotePanel")
@@ -2841,6 +2914,8 @@ class MiniNotes(QWidget):
         self.preview_pin_button = QPushButton(tr("pin"))
         self.preview_delete_button = QPushButton(tr("delete_note"))
         self.preview_calendar_button = QPushButton(tr("add_calendar"))
+        self.preview_done_button = QPushButton(tr("mark_done"))
+        self.preview_done_button.clicked.connect(self.toggle_selected_completion)
 
         self.preview_edit_button.clicked.connect(self.edit_selected_note)
         self.preview_pin_button.clicked.connect(self.toggle_selected_pin)
@@ -2850,19 +2925,23 @@ class MiniNotes(QWidget):
         preview_buttons.addWidget(self.preview_edit_button)
         preview_buttons.addWidget(self.preview_pin_button)
         preview_buttons.addWidget(self.preview_delete_button)
-        preview_buttons.addWidget(self.preview_calendar_button)
+        task_buttons = QHBoxLayout()
+        task_buttons.addWidget(self.preview_calendar_button)
+        task_buttons.addWidget(self.preview_done_button)
 
         preview_layout.addWidget(self.welcome_label, 1)
         preview_layout.addWidget(self.preview_title)
         preview_layout.addWidget(self.preview_content, 1)
         preview_layout.addWidget(self.preview_due)
         preview_layout.addLayout(preview_buttons)
+        preview_layout.addLayout(task_buttons)
 
         self.current_note_id = None
         self.set_preview_visible(False)
 
         content.addLayout(right_panel, 1)
-        content.addWidget(self.note_panel, 1)
+        content.addLayout(finished_panel, 1)
+        content.addWidget(self.note_panel, 2)
 
         content_widget = QWidget()
         content_widget.setLayout(content)
@@ -2883,6 +2962,10 @@ class MiniNotes(QWidget):
         self.calendar_day_label.setStyleSheet("font-size: 18px; font-weight: bold;")
         self.calendar_items = QListWidget()
         self.calendar_items.itemDoubleClicked.connect(self.open_calendar_note)
+        self.calendar_done_button = QPushButton(tr("mark_done"))
+        self.calendar_items.currentItemChanged.connect(self.update_calendar_done_button)
+        self.calendar_done_button.clicked.connect(self.toggle_calendar_completion)
+        self.calendar_done_button.setEnabled(False)
         self.calendar_empty_label = QLabel(tr("calendar_empty"))
         self.calendar_empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.calendar_add_button = QPushButton(tr("calendar_add"))
@@ -2890,6 +2973,7 @@ class MiniNotes(QWidget):
         calendar_side.addWidget(self.calendar_day_label)
         calendar_side.addWidget(self.calendar_items, 1)
         calendar_side.addWidget(self.calendar_empty_label)
+        calendar_side.addWidget(self.calendar_done_button)
         calendar_side.addWidget(self.calendar_add_button)
         calendar_content.addLayout(calendar_side, 3)
         calendar_page_layout.addLayout(calendar_content, 1)
@@ -2992,6 +3076,8 @@ class MiniNotes(QWidget):
         self.calendar_day_label.setText(
             f"{tr('calendar_day')}: {selected.toString('dd/MM/yyyy')}"
         )
+        current = self.calendar_items.currentItem()
+        selected_id = current.data(Qt.ItemDataRole.UserRole) if current else None
         self.calendar_items.clear()
         matches = []
         for note in self.notes:
@@ -3009,13 +3095,30 @@ class MiniNotes(QWidget):
         matches.sort(key=lambda item: (item[0], item[1].get("title", "").casefold()))
         for due, note, is_task in matches:
             prefix = f"{due.strftime('%H:%M')} - " if is_task and due != datetime.max else ""
-            kind = tr("calendar_task") if is_task else tr("calendar_note")
+            kind = task_status_label(note) or (tr("calendar_task") if due != datetime.max else tr("calendar_note"))
             item = QListWidgetItem(f"{prefix}{note.get('title', '')}  ({kind})")
             item.setData(Qt.ItemDataRole.UserRole, note.get("id"))
             self.calendar_items.addItem(item)
+            if note.get("id") == selected_id:
+                self.calendar_items.setCurrentItem(item)
+        self.update_calendar_done_button()
         has_items = self.calendar_items.count() > 0
         self.calendar_items.setVisible(has_items)
         self.calendar_empty_label.setVisible(not has_items)
+
+    def update_calendar_done_button(self, *_):
+        item = self.calendar_items.currentItem()
+        note = self.get_note_by_id(item.data(Qt.ItemDataRole.UserRole)) if item else None
+        is_task = bool(note and parse_due(note.get("due_datetime")))
+        self.calendar_done_button.setEnabled(is_task)
+        self.calendar_done_button.setText(
+            tr("mark_undone") if is_task and note.get("completed") is True else tr("mark_done")
+        )
+
+    def toggle_calendar_completion(self):
+        item = self.calendar_items.currentItem()
+        if item:
+            self.toggle_task_completion(item.data(Qt.ItemDataRole.UserRole))
 
     def add_calendar_note(self):
         dialog = NoteEditor(self)
@@ -3151,7 +3254,9 @@ class MiniNotes(QWidget):
         self.calendar_view_button.setText(
             tr("notes_view") if self.view_stack.currentIndex() == 1 else tr("calendar_view")
         )
+        self.finished_label.setText(tr("finished_tasks"))
         self.calendar_add_button.setText(tr("calendar_add"))
+        self.update_calendar_done_button()
         self.calendar_empty_label.setText(tr("calendar_empty"))
         self.set_calendar_locale()
         self.refresh_calendar()
@@ -3185,10 +3290,10 @@ class MiniNotes(QWidget):
                 note.get("due_datetime")
             )
 
-            if due is None:
+            if due is None or note.get("completed") is True:
                 continue
 
-            if due < now:
+            if due <= now:
                 overdue += 1
 
             elif due <= upcoming_limit:
@@ -3266,6 +3371,7 @@ class MiniNotes(QWidget):
         self.preview_pin_button.setVisible(visible)
         self.preview_delete_button.setVisible(visible)
         self.preview_calendar_button.setVisible(visible)
+        self.preview_done_button.setVisible(visible)
 
     def show_note_in_dashboard(self, item):
         index = item.data(Qt.ItemDataRole.UserRole)
@@ -3278,8 +3384,14 @@ class MiniNotes(QWidget):
         self.preview_content.setText(note.get("content", ""))
 
         due = format_due(note.get("due_datetime"))
-        self.preview_due.setText(f"{tr('due')}: {due}" if due else "")
-        self.preview_calendar_button.setVisible(bool(due))
+        status = task_status_label(note)
+        self.preview_due.setText(
+            f"{tr('due')}: {due}" + (f"  ·  {status}" if status else "") if due else ""
+        )
+        for notes_list in (self.notes_list, self.finished_list):
+            if notes_list is not item.listWidget():
+                notes_list.clearSelection()
+                notes_list.setCurrentRow(-1)
         self.preview_pin_button.setText(
             tr("unpin") if note.get("pinned", False) else tr("pin")
         )
@@ -3297,6 +3409,25 @@ class MiniNotes(QWidget):
             }}
         """)
         self.set_preview_visible(True)
+        self.preview_calendar_button.setVisible(bool(due))
+        self.preview_done_button.setVisible(bool(due))
+        self.preview_done_button.setText(
+            tr("mark_undone") if note.get("completed") is True else tr("mark_done")
+        )
+
+    def toggle_selected_completion(self):
+        self.toggle_task_completion(self.current_note_id)
+
+    def toggle_task_completion(self, note_id):
+        note = self.get_note_by_id(note_id)
+        if not note or parse_due(note.get("due_datetime")) is None:
+            return
+        note["completed"] = not (note.get("completed") is True)
+        note["updated_at"] = now_in_app_timezone().isoformat(timespec="minutes")
+        self.save_notes()
+        self.refresh_notes()
+        if note_id in self.floating_windows:
+            self.floating_windows[note_id].update_note(note)
 
     def get_selected_note_index(self):
         for index, note in enumerate(self.notes):
@@ -3347,6 +3478,9 @@ class MiniNotes(QWidget):
     def refresh_notes(self):
         selected_note_id = self.current_note_id
         self.notes_list.clear()
+        self.finished_list.clear()
+        now = now_in_app_timezone()
+        self.finished_task_ids = self.get_finished_task_ids(now)
 
         search_text = (
             self.search_input.text().strip().casefold()
@@ -3384,35 +3518,48 @@ class MiniNotes(QWidget):
 
             display += title
 
+            status = task_status(note, now)
             if due:
                 display += f"\n     {due}"
+            if status == "completed":
+                display += f"\n     ✓ {tr('task_done')}"
+            elif status == "overdue":
+                display += f"\n     {tr('task_overdue')}"
 
             item = QListWidgetItem(display)
+            if status == "completed":
+                font = item.font()
+                font.setStrikeOut(True)
+                item.setFont(font)
 
             item.setData(
                 Qt.ItemDataRole.UserRole,
                 index
             )
 
-            self.notes_list.addItem(item)
+            target = self.finished_list if status in ("completed", "overdue") else self.notes_list
+            target.addItem(item)
 
             visible_count += 1
 
         selected_item = None
         if selected_note_id:
-            for row in range(self.notes_list.count()):
-                item = self.notes_list.item(row)
-                index = item.data(Qt.ItemDataRole.UserRole)
-                if (
-                    index is not None
-                    and 0 <= index < len(self.notes)
-                    and self.notes[index].get("id") == selected_note_id
-                ):
-                    selected_item = item
+            for notes_list in (self.notes_list, self.finished_list):
+                for row in range(notes_list.count()):
+                    item = notes_list.item(row)
+                    index = item.data(Qt.ItemDataRole.UserRole)
+                    if (
+                        index is not None
+                        and 0 <= index < len(self.notes)
+                        and self.notes[index].get("id") == selected_note_id
+                    ):
+                        selected_item = item
+                        break
+                if selected_item is not None:
                     break
 
         if selected_item is not None:
-            self.notes_list.setCurrentItem(selected_item)
+            selected_item.listWidget().setCurrentItem(selected_item)
             self.show_note_in_dashboard(selected_item)
         else:
             self.current_note_id = None
@@ -3489,6 +3636,9 @@ class MiniNotes(QWidget):
 
         old_note = self.notes[index]
         updated = editor.get_note()
+        updated["completed"] = bool(
+            updated.get("due_datetime") and old_note.get("completed") is True
+        )
 
         updated["id"] = old_note.get(
             "id",
@@ -3870,21 +4020,27 @@ class MiniNotes(QWidget):
     # התראות
     # -----------------------------------------
 
+    def get_finished_task_ids(self, now):
+        return {note.get("id") for note in self.notes if task_status(note, now) in ("completed", "overdue")}
+
     def check_notifications(self):
+        now = now_in_app_timezone()
+        if self.get_finished_task_ids(now) != self.finished_task_ids:
+            self.refresh_notes()
+            self.refresh_all_floating_windows()
+
         if not self.settings.get(
             "notifications_enabled",
             True
         ):
             return
 
-        now = now_in_app_timezone()
-
         for index, note in enumerate(self.notes):
             due = parse_due(
                 note.get("due_datetime")
             )
 
-            if due is None:
+            if due is None or note.get("completed") is True:
                 continue
 
             key = (
@@ -3978,3 +4134,4 @@ if __name__ == "__main__":
     window.show()
 
     sys.exit(app.exec())
+
